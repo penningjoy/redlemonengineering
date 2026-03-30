@@ -229,7 +229,7 @@ export default function WebMasteryArticle() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-300 font-sans">
+    <div className="min-h-screen bg-slate-950 text-slate-300 font-sans lg:h-screen lg:overflow-hidden">
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between px-4 py-4">
           <div>
@@ -248,16 +248,16 @@ export default function WebMasteryArticle() {
         </div>
       </header>
 
-      <div className="mx-auto flex min-h-screen w-full max-w-[1600px] flex-col lg:flex-row">
+      <div className="flex min-h-screen w-full flex-col lg:h-screen lg:min-h-0 lg:flex-row">
         <nav
           id="chapter-nav"
-          className={`${isMobileNavOpen ? 'block' : 'hidden'} border-b border-slate-800 bg-slate-900 lg:sticky lg:top-0 lg:block lg:min-h-screen lg:w-72 lg:border-b-0 lg:border-r`}
+          className={`${isMobileNavOpen ? 'block' : 'hidden'} border-b border-slate-800 bg-slate-900 lg:block lg:h-screen lg:w-72 lg:flex-shrink-0 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:hover-scrollbar`}
         >
           <div className="hidden border-b border-slate-800 p-6 lg:block">
             <RedLemonWordmark subtitle="Interactive Lessons in Software Engineering and Computer Science" />
           </div>
 
-          <div className="max-h-[40vh] overflow-y-auto py-2 no-scrollbar lg:max-h-none lg:py-4">
+          <div className="max-h-[40vh] overflow-y-auto py-2 no-scrollbar lg:max-h-none lg:py-4 lg:hover-scrollbar">
             <div className="px-4 pb-2 pt-1 lg:px-6">
               <button
                 type="button"
@@ -306,8 +306,8 @@ export default function WebMasteryArticle() {
           </div>
         </nav>
 
-        <main className="min-w-0 flex-1">
-          <div className="border-b border-slate-800 bg-slate-950/60 px-4 py-5 backdrop-blur sm:px-6 lg:px-8">
+        <main className="min-w-0 flex-1 lg:flex lg:h-screen lg:min-h-0 lg:flex-col lg:overflow-hidden">
+          <div className="border-b border-slate-800 bg-slate-950/60 px-4 py-5 backdrop-blur sm:px-6 lg:px-8 lg:flex-shrink-0">
             <div className="text-xs uppercase tracking-[0.2em] text-slate-500">WebMastery</div>
             <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -323,55 +323,57 @@ export default function WebMasteryArticle() {
             </div>
           </div>
 
-          <div className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-            {renderChapter(activeChapter)}
-          </div>
+          <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overflow-x-hidden lg:hover-scrollbar">
+            <div className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+              {renderChapter(activeChapter)}
+            </div>
 
-          <footer className="border-t border-slate-800 bg-slate-950/70 px-4 py-10 sm:px-6 lg:px-8">
-            <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr_1fr]">
-              <div>
-                <RedLemonWordmark subtitle="Interactive Lessons in Software Engineering and Computer Science" />
-                <p className="mt-4 max-w-xl text-sm leading-6 text-slate-400">
-                  Web Mastery is designed as a deep learning track through network delivery, browser internals,
-                  rendering, APIs, security, and architecture. The goal is clarity, not gatekeeping.
-                </p>
-              </div>
-
-              <div>
-                <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Explore</h3>
-                <div className="mt-4 flex flex-col gap-2">
-                  {quickLinks.map((link) => (
-                    <button
-                      key={link.id}
-                      type="button"
-                      onClick={() => handleChapterSelect(link.id)}
-                      className="rounded-lg border border-slate-800 bg-slate-900/70 px-4 py-3 text-left text-sm text-slate-300 transition hover:border-slate-700 hover:bg-slate-900 hover:text-white"
-                    >
-                      {link.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Current Lesson</h3>
-                <div className="mt-4 rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-                  <div className="text-sm font-semibold text-white">{activeChapterMeta.title}</div>
-                  <p className="mt-2 text-sm leading-6 text-slate-400">
-                    Share or bookmark this lesson using its hierarchical URL.
+            <footer className="border-t border-slate-800 bg-slate-950/70 px-4 py-10 sm:px-6 lg:px-8">
+              <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr_1fr]">
+                <div>
+                  <RedLemonWordmark subtitle="Interactive Lessons in Software Engineering and Computer Science" />
+                  <p className="mt-4 max-w-xl text-sm leading-6 text-slate-400">
+                    Web Mastery is designed as a deep learning track through network delivery, browser internals,
+                    rendering, APIs, security, and architecture. The goal is clarity, not gatekeeping.
                   </p>
-                  <div className="mt-4 rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 font-mono text-xs text-blue-300">
-                    {buildChapterHash(activeChapter)}
+                </div>
+
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Explore</h3>
+                  <div className="mt-4 flex flex-col gap-2">
+                    {quickLinks.map((link) => (
+                      <button
+                        key={link.id}
+                        type="button"
+                        onClick={() => handleChapterSelect(link.id)}
+                        className="rounded-lg border border-slate-800 bg-slate-900/70 px-4 py-3 text-left text-sm text-slate-300 transition hover:border-slate-700 hover:bg-slate-900 hover:text-white"
+                      >
+                        {link.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Current Lesson</h3>
+                  <div className="mt-4 rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+                    <div className="text-sm font-semibold text-white">{activeChapterMeta.title}</div>
+                    <p className="mt-2 text-sm leading-6 text-slate-400">
+                      Share or bookmark this lesson using its hierarchical URL.
+                    </p>
+                    <div className="mt-4 rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 font-mono text-xs text-blue-300">
+                      {buildChapterHash(activeChapter)}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div className="mt-8 flex flex-col gap-2 border-t border-slate-800 pt-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-              <div>Red Lemon Engineering</div>
-              <div>Interactive Lessons in Software Engineering and Computer Science</div>
-            </div>
-          </footer>
+              <div className="mt-8 flex flex-col gap-2 border-t border-slate-800 pt-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+                <div>Red Lemon Engineering</div>
+                <div>Interactive Lessons in Software Engineering and Computer Science</div>
+              </div>
+            </footer>
+          </div>
         </main>
       </div>
     </div>
