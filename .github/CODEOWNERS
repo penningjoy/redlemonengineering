@@ -1,0 +1,8 @@
+# Require review from repository owner for all changes
+* @penningjoy
+
+# Frontend app ownership
+/site/** @penningjoy
+
+# CI and release automation ownership
+/.github/** @penningjoy
