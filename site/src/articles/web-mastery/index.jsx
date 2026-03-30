@@ -47,9 +47,12 @@ import {
   ShieldCheck,
   AlertOctagon,
   Menu,
-  X
+  X,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { RedLemonMark, RedLemonWordmark } from '../../components/RedLemonLogo';
+import { themes, useThemePreference } from '../../theme';
 
 const chapters = [
   { id: 'prelude', title: 'The Prelude: Beyond Abstractions', icon: Coffee },
@@ -210,6 +213,7 @@ function renderChapter(chapterId) {
 
 export default function WebMasteryArticle() {
   const { activeChapter, navigateToChapter } = useChapterRoute();
+  const { resolvedTheme, setTheme } = useThemePreference();
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [isCourseExpanded, setIsCourseExpanded] = useState(true);
   const activeChapterMeta = getChapterById(activeChapter);
@@ -229,31 +233,34 @@ export default function WebMasteryArticle() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-300 font-sans lg:h-screen lg:overflow-hidden">
-      <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur lg:hidden">
+    <div className="webmastery-theme min-h-screen wm-text font-sans lg:h-screen lg:overflow-hidden">
+      <header className="wm-shell-chrome sticky top-0 z-30 border-b backdrop-blur lg:hidden">
         <div className="flex items-center justify-between px-4 py-4">
           <div>
             <RedLemonWordmark subtitle="Interactive Lessons in Software Engineering and Computer Science" />
           </div>
-          <button
-            type="button"
-            onClick={() => setIsMobileNavOpen((open) => !open)}
-            className="rounded-lg border border-slate-700 bg-slate-900 p-2 text-slate-300"
-            aria-expanded={isMobileNavOpen}
-            aria-controls="chapter-nav"
-            aria-label={isMobileNavOpen ? 'Close chapter navigation' : 'Open chapter navigation'}
-          >
-            {isMobileNavOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle activeTheme={resolvedTheme} onChange={setTheme} compact />
+            <button
+              type="button"
+              onClick={() => setIsMobileNavOpen((open) => !open)}
+              className="wm-surface rounded-lg border p-2 wm-text"
+              aria-expanded={isMobileNavOpen}
+              aria-controls="chapter-nav"
+              aria-label={isMobileNavOpen ? 'Close chapter navigation' : 'Open chapter navigation'}
+            >
+              {isMobileNavOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
         </div>
       </header>
 
       <div className="flex min-h-screen w-full flex-col lg:h-screen lg:min-h-0 lg:flex-row">
         <nav
           id="chapter-nav"
-          className={`${isMobileNavOpen ? 'block' : 'hidden'} border-b border-slate-800 bg-slate-900 lg:block lg:h-screen lg:w-72 lg:flex-shrink-0 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:hover-scrollbar`}
+          className={`${isMobileNavOpen ? 'block' : 'hidden'} wm-surface border-b lg:block lg:h-screen lg:w-72 lg:flex-shrink-0 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:hover-scrollbar`}
         >
-          <div className="hidden border-b border-slate-800 p-6 lg:block">
+          <div className="hidden border-b p-6 lg:block">
             <RedLemonWordmark subtitle="Interactive Lessons in Software Engineering and Computer Science" />
           </div>
 
@@ -263,18 +270,18 @@ export default function WebMasteryArticle() {
                 type="button"
                 onClick={() => setIsCourseExpanded((expanded) => !expanded)}
                 aria-expanded={isCourseExpanded}
-                className="flex w-full items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-left transition hover:border-slate-700 hover:bg-slate-950"
+                className="wm-surface-soft flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition"
               >
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-500/10 ring-1 ring-red-400/20">
                   <RedLemonMark className="h-6 w-6" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-white">Web Mastery</div>
-                  <div className="text-[11px] uppercase tracking-[0.18em] text-slate-500">Article Collection</div>
+                  <div className="wm-heading text-sm font-semibold">Web Mastery</div>
+                  <div className="wm-subtle text-[11px] uppercase tracking-[0.18em]">Article Collection</div>
                 </div>
                 <ChevronRight
                   size={18}
-                  className={`ml-auto shrink-0 text-slate-500 transition-transform ${isCourseExpanded ? 'rotate-90' : 'rotate-0'}`}
+                  className={`wm-subtle ml-auto shrink-0 transition-transform ${isCourseExpanded ? 'rotate-90' : 'rotate-0'}`}
                 />
               </button>
             </div>
@@ -301,25 +308,28 @@ export default function WebMasteryArticle() {
             </div>
           </div>
 
-          <div className="border-t border-slate-800 bg-slate-900 p-4 text-xs text-slate-500">
+          <div className="wm-surface border-t p-4 text-xs wm-subtle">
             <div>Interactive browser and systems diagrams built into each chapter.</div>
           </div>
         </nav>
 
         <main className="min-w-0 flex-1 lg:flex lg:h-screen lg:min-h-0 lg:flex-col lg:overflow-hidden">
-          <div className="border-b border-slate-800 bg-slate-950/60 px-4 py-5 backdrop-blur sm:px-6 lg:px-8 lg:flex-shrink-0">
-            <div className="text-xs uppercase tracking-[0.2em] text-slate-500">WebMastery</div>
-            <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div className="wm-shell-chrome border-b px-4 py-5 backdrop-blur sm:px-6 lg:px-8 lg:flex-shrink-0">
+            <div className="wm-subtle text-xs uppercase tracking-[0.2em]">WebMastery</div>
+            <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <div className="mb-3 flex items-center gap-3">
                   <RedLemonMark className="h-10 w-10" />
-                  <h2 className="text-2xl font-bold text-white sm:text-3xl">{activeChapterMeta.title}</h2>
+                  <h2 className="wm-heading text-2xl font-bold sm:text-3xl">{activeChapterMeta.title}</h2>
                 </div>
-                <p className="mt-2 max-w-2xl text-sm text-slate-400">
+                <p className="wm-muted mt-2 max-w-2xl text-sm">
                   Interactive lessons in software engineering and computer science, grounded in how the web actually works beneath the framework layer.
                 </p>
               </div>
-              <div className="text-xs text-slate-500">Shareable chapter URL: `{buildChapterHash(activeChapter)}`</div>
+              <div className="flex flex-col items-start gap-3 sm:items-end">
+                <ThemeToggle activeTheme={resolvedTheme} onChange={setTheme} />
+                <div className="wm-subtle text-xs">Shareable chapter URL: `{buildChapterHash(activeChapter)}`</div>
+              </div>
             </div>
           </div>
 
@@ -328,25 +338,25 @@ export default function WebMasteryArticle() {
               {renderChapter(activeChapter)}
             </div>
 
-            <footer className="border-t border-slate-800 bg-slate-950/70 px-4 py-10 sm:px-6 lg:px-8">
+            <footer className="wm-shell-chrome border-t px-4 py-10 sm:px-6 lg:px-8">
               <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr_1fr]">
                 <div>
                   <RedLemonWordmark subtitle="Interactive Lessons in Software Engineering and Computer Science" />
-                  <p className="mt-4 max-w-xl text-sm leading-6 text-slate-400">
+                  <p className="wm-muted mt-4 max-w-xl text-sm leading-6">
                     Web Mastery is designed as a deep learning track through network delivery, browser internals,
                     rendering, APIs, security, and architecture. The goal is clarity, not gatekeeping.
                   </p>
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Explore</h3>
+                  <h3 className="wm-subtle text-xs font-semibold uppercase tracking-[0.2em]">Explore</h3>
                   <div className="mt-4 flex flex-col gap-2">
                     {quickLinks.map((link) => (
                       <button
                         key={link.id}
                         type="button"
                         onClick={() => handleChapterSelect(link.id)}
-                        className="rounded-lg border border-slate-800 bg-slate-900/70 px-4 py-3 text-left text-sm text-slate-300 transition hover:border-slate-700 hover:bg-slate-900 hover:text-white"
+                        className="wm-surface rounded-lg border px-4 py-3 text-left text-sm wm-text transition hover:opacity-95"
                       >
                         {link.label}
                       </button>
@@ -355,20 +365,20 @@ export default function WebMasteryArticle() {
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Current Lesson</h3>
-                  <div className="mt-4 rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-                    <div className="text-sm font-semibold text-white">{activeChapterMeta.title}</div>
-                    <p className="mt-2 text-sm leading-6 text-slate-400">
+                  <h3 className="wm-subtle text-xs font-semibold uppercase tracking-[0.2em]">Current Lesson</h3>
+                  <div className="wm-surface mt-4 rounded-xl border p-4">
+                    <div className="wm-heading text-sm font-semibold">{activeChapterMeta.title}</div>
+                    <p className="wm-muted mt-2 text-sm leading-6">
                       Share or bookmark this lesson using its hierarchical URL.
                     </p>
-                    <div className="mt-4 rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 font-mono text-xs text-blue-300">
+                    <div className="wm-code-surface mt-4 rounded-lg border px-3 py-2 font-mono text-xs text-blue-300">
                       {buildChapterHash(activeChapter)}
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-8 flex flex-col gap-2 border-t border-slate-800 pt-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+              <div className="wm-subtle mt-8 flex flex-col gap-2 border-t pt-5 text-xs sm:flex-row sm:items-center sm:justify-between">
                 <div>Red Lemon Engineering</div>
                 <div>Interactive Lessons in Software Engineering and Computer Science</div>
               </div>
@@ -376,6 +386,32 @@ export default function WebMasteryArticle() {
           </div>
         </main>
       </div>
+    </div>
+  );
+}
+
+function ThemeToggle({ activeTheme, onChange, compact = false }) {
+  return (
+    <div className="wm-theme-toggle" role="group" aria-label="Theme switcher">
+      {themes.map((theme) => {
+        const isActive = activeTheme === theme.id;
+        const Icon = theme.id === 'dark' ? Moon : Sun;
+
+        return (
+          <button
+            key={theme.id}
+            type="button"
+            onClick={() => onChange(theme.id)}
+            className="wm-theme-toggle-button"
+            data-active={isActive}
+            aria-pressed={isActive}
+            title={`Use ${theme.label.toLowerCase()} theme`}
+          >
+            <Icon size={14} />
+            {!compact ? <span className="wm-theme-toggle-label">{theme.label}</span> : null}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -1415,8 +1451,8 @@ function MfeChapter() {
           Action: The Live Chat team wants to release a new feature. Click "Deploy Chat" below.
         </p>
 
-        <div className="relative w-full max-w-2xl mx-auto bg-[#0f0f0f] border border-slate-700 rounded-xl overflow-hidden shadow-2xl">
-          <div className="h-12 border-b border-slate-800 flex items-center px-4 bg-[#212121]">
+        <div className="wm-code-surface relative w-full max-w-2xl mx-auto border rounded-xl overflow-hidden shadow-2xl">
+          <div className="wm-surface-muted h-12 border-b flex items-center px-4">
             <Video className="text-red-500 mr-2" />
             <div className="h-4 w-24 bg-slate-700 rounded"></div>
             <div className="ml-auto h-6 w-32 bg-slate-800 rounded-full"></div>
@@ -1429,7 +1465,7 @@ function MfeChapter() {
                 <div className="text-xs text-slate-400 mt-2">Video player and Recommendations are offline during build.</div>
               </div>
             )}
-            <div className={`col-span-8 bg-[#212121] rounded-lg p-3 border-2 ${deploying === 'video' ? 'border-blue-500' : 'border-slate-800'} relative transition-colors`}>
+            <div className={`wm-surface-muted col-span-8 rounded-lg p-3 border-2 ${deploying === 'video' ? 'border-blue-500' : 'border-slate-800'} relative transition-colors`}>
               <div className="flex justify-between items-center mb-2">
                 <div className="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Team Player</div>
                 <div className="text-[10px] font-mono bg-slate-900 px-1 rounded text-slate-400">v{versions.video}.0</div>
@@ -1439,7 +1475,7 @@ function MfeChapter() {
               </div>
             </div>
             <div className="col-span-4 flex flex-col gap-4">
-              <div className={`flex-1 bg-[#212121] rounded-lg p-3 border-2 ${deploying === 'chat' ? 'border-green-500 bg-green-900/10' : 'border-slate-800'} relative transition-colors flex flex-col`}>
+              <div className={`wm-surface-muted flex-1 rounded-lg p-3 border-2 ${deploying === 'chat' ? 'border-green-500 bg-green-900/10' : 'border-slate-800'} relative transition-colors flex flex-col`}>
                 {deploying === 'chat' && arch === 'mfe' && (
                   <div className="absolute inset-0 bg-slate-900/90 z-10 flex flex-col items-center justify-center rounded-lg">
                     <RefreshCw className="w-6 h-6 text-green-400 animate-spin mb-2" />
@@ -1450,7 +1486,7 @@ function MfeChapter() {
                   <div className="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Team Chat</div>
                   <div className="text-[10px] font-mono bg-slate-900 px-1 rounded text-green-400">v{versions.chat}.0</div>
                 </div>
-                <div className="flex-1 border border-slate-700 rounded bg-[#0f0f0f] flex flex-col p-2 gap-2">
+                <div className="wm-code-surface flex-1 border rounded flex flex-col p-2 gap-2">
                    <div className="h-3 w-3/4 bg-slate-800 rounded"></div>
                    <div className="h-3 w-1/2 bg-slate-800 rounded"></div>
                    <div className="mt-auto flex gap-1">
@@ -1464,7 +1500,7 @@ function MfeChapter() {
                    </div>
                 </div>
               </div>
-              <div className={`flex-1 bg-[#212121] rounded-lg p-3 border-2 ${deploying === 'recs' ? 'border-purple-500' : 'border-slate-800'} relative transition-colors`}>
+              <div className={`wm-surface-muted flex-1 rounded-lg p-3 border-2 ${deploying === 'recs' ? 'border-purple-500' : 'border-slate-800'} relative transition-colors`}>
                 <div className="flex justify-between items-center mb-2">
                   <div className="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Team Recs</div>
                   <div className="text-[10px] font-mono bg-slate-900 px-1 rounded text-purple-400">v{versions.recs}.0</div>
@@ -2236,20 +2272,20 @@ function GlossaryChapter() {
 function DevToolsWindow({ tab, children }) {
   const tabs = ['Elements', 'Console', 'Network', 'Performance', 'Memory'];
   return (
-    <div className="w-full bg-[#242424] rounded-t-lg shadow-2xl border border-[#444] overflow-hidden flex flex-col mt-4">
-      <div className="bg-[#333] flex items-center px-2 py-1 gap-1 overflow-x-auto no-scrollbar">
+    <div className="wm-devtools-shell w-full rounded-t-lg shadow-2xl border overflow-hidden flex flex-col mt-4">
+      <div className="wm-devtools-header flex items-center px-2 py-1 gap-1 overflow-x-auto no-scrollbar">
         <div className="flex gap-1.5 mr-4 px-2">
           <div className="w-3 h-3 rounded-full bg-red-500"></div>
           <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
           <div className="w-3 h-3 rounded-full bg-green-500"></div>
         </div>
         {tabs.map(t => (
-          <div key={t} className={`px-3 py-1 text-xs font-sans cursor-default whitespace-nowrap ${t === tab ? 'text-[#8ab4f8] border-b-2 border-[#8ab4f8] bg-[#242424]' : 'text-[#9aa0a6] hover:bg-[#444]'}`}>
+          <div key={t} className={`px-3 py-1 text-xs font-sans cursor-default whitespace-nowrap ${t === tab ? 'wm-devtools-tab-active border-b-2' : 'wm-devtools-tab-inactive'}`}>
             {t}
           </div>
         ))}
       </div>
-      <div className="flex-1 min-h-[250px] bg-[#242424] text-[#e8eaed]">{children}</div>
+      <div className="flex-1 min-h-[250px]">{children}</div>
     </div>
   );
 }
