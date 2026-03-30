@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { 
   Network, 
   Layout, 
@@ -45,10 +45,11 @@ import {
   Lock,
   Cloud,
   ShieldCheck,
-  AlertOctagon
+  AlertOctagon,
+  Menu,
+  X
 } from 'lucide-react';
-
-// --- Story & Content Data ---
+import { RedLemonMark, RedLemonWordmark } from '../../components/RedLemonLogo';
 
 const chapters = [
   { id: 'prelude', title: 'The Prelude: Beyond Abstractions', icon: Coffee },
@@ -64,65 +65,315 @@ const chapters = [
   { id: 'realtime', title: 'The Pulse: Real-time Protocols', icon: Activity },
   { id: 'security', title: 'The Vault: Extreme Security', icon: Lock },
   { id: 'memory', title: 'The Janitor: Garbage Collection', icon: Trash2 },
-  { id: 'checklist', title: 'The Audit: Staff Review', icon: CheckCircle },
+  { id: 'checklist', title: 'The Audit: Deep Review', icon: CheckCircle },
   { id: 'glossary', title: 'The Lexicon: Glossary & Sketches', icon: BookOpen },
 ];
 
+const chapterIds = new Set(chapters.map((chapter) => chapter.id));
+const defaultChapterId = 'prelude';
+const courseSlug = 'webmastery';
+
+function normalizeChapterId(hashValue) {
+  const normalizedHash = hashValue.replace(/^#\/?/, '').trim().replace(/\/+$/, '');
+  const [section, chapterId] = normalizedHash.split('/');
+
+  if (section !== courseSlug) {
+    return defaultChapterId;
+  }
+
+  return chapterIds.has(chapterId) ? chapterId : defaultChapterId;
+}
+
+function buildChapterHash(chapterId) {
+  return `#/${courseSlug}/${chapterId}`;
+}
+
+function getChapterById(chapterId) {
+  return chapters.find((chapter) => chapter.id === chapterId) ?? chapters[0];
+}
+
+function useChapterRoute() {
+  const [activeChapter, setActiveChapter] = useState(() => {
+    if (typeof window === 'undefined') {
+      return defaultChapterId;
+    }
+
+    return normalizeChapterId(window.location.hash);
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return undefined;
+    }
+
+    const applyHashRoute = () => {
+      setActiveChapter(normalizeChapterId(window.location.hash));
+    };
+
+    if (!window.location.hash || normalizeChapterId(window.location.hash) === defaultChapterId) {
+      const normalizedHash = window.location.hash.replace(/^#\/?/, '').trim().replace(/\/+$/, '');
+      const isExactDefault = normalizedHash === `${courseSlug}/${defaultChapterId}`;
+
+      if (!isExactDefault) {
+        window.location.hash = buildChapterHash(defaultChapterId);
+      }
+    }
+
+    applyHashRoute();
+    window.addEventListener('hashchange', applyHashRoute);
+
+    return () => window.removeEventListener('hashchange', applyHashRoute);
+  }, []);
+
+  const navigateToChapter = (chapterId) => {
+    if (typeof window === 'undefined') {
+      setActiveChapter(chapterId);
+      return;
+    }
+
+    const nextHash = buildChapterHash(chapterId);
+
+    if (window.location.hash === nextHash) {
+      setActiveChapter(chapterId);
+      return;
+    }
+
+    window.location.hash = nextHash;
+  };
+
+  return { activeChapter, navigateToChapter };
+}
+
+function useTimeoutManager() {
+  const timeoutsRef = useRef([]);
+
+  const clearAll = () => {
+    timeoutsRef.current.forEach((timeoutId) => clearTimeout(timeoutId));
+    timeoutsRef.current = [];
+  };
+
+  useEffect(() => clearAll, []);
+
+  const schedule = (callback, delay) => {
+    const timeoutId = setTimeout(() => {
+      timeoutsRef.current = timeoutsRef.current.filter((activeId) => activeId !== timeoutId);
+      callback();
+    }, delay);
+
+    timeoutsRef.current.push(timeoutId);
+    return timeoutId;
+  };
+
+  const wait = (delay) =>
+    new Promise((resolve) => {
+      schedule(resolve, delay);
+    });
+
+  return { clearAll, schedule, wait };
+}
+
+function renderChapter(chapterId) {
+  switch (chapterId) {
+    case 'network':
+      return <NetworkChapter />;
+    case 'webapi':
+      return <WebApiChapter />;
+    case 'edge':
+      return <EdgeChapter />;
+    case 'render':
+      return <RenderChapter />;
+    case 'v8':
+      return <V8Chapter />;
+    case 'wasm':
+      return <WasmChapter />;
+    case 'apis':
+      return <BrowserAPIsChapter />;
+    case 'mfe':
+      return <MfeChapter />;
+    case 'resiliency':
+      return <ResiliencyChapter />;
+    case 'realtime':
+      return <RealtimeChapter />;
+    case 'security':
+      return <SecurityChapter />;
+    case 'memory':
+      return <MemoryChapter />;
+    case 'checklist':
+      return <ChecklistChapter />;
+    case 'glossary':
+      return <GlossaryChapter />;
+    case 'prelude':
+    default:
+      return <PreludeChapter />;
+  }
+}
+
 export default function WebMasteryArticle() {
-  const [activeChapter, setActiveChapter] = useState('prelude');
+  const { activeChapter, navigateToChapter } = useChapterRoute();
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [isCourseExpanded, setIsCourseExpanded] = useState(true);
+  const activeChapterMeta = getChapterById(activeChapter);
+  const quickLinks = [
+    { id: 'prelude', label: 'Start at the Prelude' },
+    { id: 'glossary', label: 'Browse the Glossary' },
+    { id: 'checklist', label: 'Open the Deep Review' },
+  ];
+
+  useEffect(() => {
+    document.title = `${activeChapterMeta.title} | Web Mastery | Red Lemon Engineering`;
+  }, [activeChapterMeta]);
+
+  const handleChapterSelect = (chapterId) => {
+    setIsMobileNavOpen(false);
+    navigateToChapter(chapterId);
+  };
 
   return (
-    <div className="flex h-screen w-full bg-slate-950 text-slate-300 font-sans overflow-hidden">
-      {/* Sidebar Navigation */}
-      <nav className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col z-20 shadow-2xl">
-        <div className="p-6 border-b border-slate-800">
-          <h1 className="text-xl font-bold text-white flex items-center gap-2">
-            <Activity className="text-blue-500" /> RedLemonEngineering
-          </h1>
-          <p className="text-xs text-slate-500 mt-2">Series: Web Mastery · Staff Engineer Edition</p>
+    <div className="min-h-screen bg-slate-950 text-slate-300 font-sans">
+      <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur lg:hidden">
+        <div className="flex items-center justify-between px-4 py-4">
+          <div>
+            <RedLemonWordmark subtitle="Interactive Lessons in Software Engineering and Computer Science" />
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsMobileNavOpen((open) => !open)}
+            className="rounded-lg border border-slate-700 bg-slate-900 p-2 text-slate-300"
+            aria-expanded={isMobileNavOpen}
+            aria-controls="chapter-nav"
+            aria-label={isMobileNavOpen ? 'Close chapter navigation' : 'Open chapter navigation'}
+          >
+            {isMobileNavOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
-        <div className="flex-1 overflow-y-auto py-4 no-scrollbar">
-          {chapters.map((chap) => (
-            <button
-              key={chap.id}
-              onClick={() => setActiveChapter(chap.id)}
-              className={`w-full text-left px-6 py-3 flex items-center gap-3 transition-colors ${
-                activeChapter === chap.id 
-                  ? 'bg-blue-900/20 text-blue-400 border-r-2 border-blue-500' 
-                  : 'hover:bg-slate-800 text-slate-400'
-              }`}
-            >
-              <chap.icon size={18} />
-              <span className="text-sm font-medium truncate">{chap.title}</span>
-            </button>
-          ))}
-        </div>
-        <div className="p-4 bg-slate-900 border-t border-slate-800 text-xs text-slate-500 flex flex-col gap-1">
-          <div>Chrome DevTools simulated inside.</div>
-          <div className="text-blue-400">v2.0 - Scale Architecture</div>
-        </div>
-      </nav>
+      </header>
 
-      {/* Main Content Area */}
-      <main className="flex-1 flex flex-col h-full overflow-hidden">
-        <div className="flex-1 overflow-y-auto p-8 relative">
-          {activeChapter === 'prelude' && <PreludeChapter />}
-          {activeChapter === 'network' && <NetworkChapter />}
-          {activeChapter === 'webapi' && <WebApiChapter />}
-          {activeChapter === 'edge' && <EdgeChapter />}
-          {activeChapter === 'render' && <RenderChapter />}
-          {activeChapter === 'v8' && <V8Chapter />}
-          {activeChapter === 'wasm' && <WasmChapter />}
-          {activeChapter === 'apis' && <BrowserAPIsChapter />}
-          {activeChapter === 'mfe' && <MfeChapter />}
-          {activeChapter === 'resiliency' && <ResiliencyChapter />}
-          {activeChapter === 'realtime' && <RealtimeChapter />}
-          {activeChapter === 'security' && <SecurityChapter />}
-          {activeChapter === 'memory' && <MemoryChapter />}
-          {activeChapter === 'checklist' && <ChecklistChapter />}
-          {activeChapter === 'glossary' && <GlossaryChapter />}
-        </div>
-      </main>
+      <div className="mx-auto flex min-h-screen w-full max-w-[1600px] flex-col lg:flex-row">
+        <nav
+          id="chapter-nav"
+          className={`${isMobileNavOpen ? 'block' : 'hidden'} border-b border-slate-800 bg-slate-900 lg:sticky lg:top-0 lg:block lg:min-h-screen lg:w-72 lg:border-b-0 lg:border-r`}
+        >
+          <div className="hidden border-b border-slate-800 p-6 lg:block">
+            <RedLemonWordmark subtitle="Interactive Lessons in Software Engineering and Computer Science" />
+          </div>
+
+          <div className="max-h-[40vh] overflow-y-auto py-2 no-scrollbar lg:max-h-none lg:py-4">
+            <div className="px-4 pb-2 pt-1 lg:px-6">
+              <button
+                type="button"
+                onClick={() => setIsCourseExpanded((expanded) => !expanded)}
+                aria-expanded={isCourseExpanded}
+                className="flex w-full items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-left transition hover:border-slate-700 hover:bg-slate-950"
+              >
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-500/10 ring-1 ring-red-400/20">
+                  <RedLemonMark className="h-6 w-6" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-white">Web Mastery</div>
+                  <div className="text-[11px] uppercase tracking-[0.18em] text-slate-500">Article Collection</div>
+                </div>
+                <ChevronRight
+                  size={18}
+                  className={`ml-auto shrink-0 text-slate-500 transition-transform ${isCourseExpanded ? 'rotate-90' : 'rotate-0'}`}
+                />
+              </button>
+            </div>
+
+            <div className={`${isCourseExpanded ? 'block' : 'hidden'} px-2 lg:px-3`}>
+              {chapters.map((chapter) => (
+                <button
+                  key={chapter.id}
+                  type="button"
+                  onClick={() => handleChapterSelect(chapter.id)}
+                  aria-current={activeChapter === chapter.id ? 'page' : undefined}
+                  className={`ml-3 w-[calc(100%-0.75rem)] rounded-r-xl border-l-2 px-5 py-3 text-left transition-colors ${
+                    activeChapter === chapter.id
+                      ? 'border-blue-500 bg-blue-900/20 text-blue-300'
+                      : 'border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    <chapter.icon size={18} />
+                    <span className="text-sm font-medium">{chapter.title}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="border-t border-slate-800 bg-slate-900 p-4 text-xs text-slate-500">
+            <div>Interactive browser and systems diagrams built into each chapter.</div>
+          </div>
+        </nav>
+
+        <main className="min-w-0 flex-1">
+          <div className="border-b border-slate-800 bg-slate-950/60 px-4 py-5 backdrop-blur sm:px-6 lg:px-8">
+            <div className="text-xs uppercase tracking-[0.2em] text-slate-500">WebMastery</div>
+            <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <div className="mb-3 flex items-center gap-3">
+                  <RedLemonMark className="h-10 w-10" />
+                  <h2 className="text-2xl font-bold text-white sm:text-3xl">{activeChapterMeta.title}</h2>
+                </div>
+                <p className="mt-2 max-w-2xl text-sm text-slate-400">
+                  Interactive lessons in software engineering and computer science, grounded in how the web actually works beneath the framework layer.
+                </p>
+              </div>
+              <div className="text-xs text-slate-500">Shareable chapter URL: `{buildChapterHash(activeChapter)}`</div>
+            </div>
+          </div>
+
+          <div className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            {renderChapter(activeChapter)}
+          </div>
+
+          <footer className="border-t border-slate-800 bg-slate-950/70 px-4 py-10 sm:px-6 lg:px-8">
+            <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr_1fr]">
+              <div>
+                <RedLemonWordmark subtitle="Interactive Lessons in Software Engineering and Computer Science" />
+                <p className="mt-4 max-w-xl text-sm leading-6 text-slate-400">
+                  Web Mastery is designed as a deep learning track through network delivery, browser internals,
+                  rendering, APIs, security, and architecture. The goal is clarity, not gatekeeping.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Explore</h3>
+                <div className="mt-4 flex flex-col gap-2">
+                  {quickLinks.map((link) => (
+                    <button
+                      key={link.id}
+                      type="button"
+                      onClick={() => handleChapterSelect(link.id)}
+                      className="rounded-lg border border-slate-800 bg-slate-900/70 px-4 py-3 text-left text-sm text-slate-300 transition hover:border-slate-700 hover:bg-slate-900 hover:text-white"
+                    >
+                      {link.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Current Lesson</h3>
+                <div className="mt-4 rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+                  <div className="text-sm font-semibold text-white">{activeChapterMeta.title}</div>
+                  <p className="mt-2 text-sm leading-6 text-slate-400">
+                    Share or bookmark this lesson using its hierarchical URL.
+                  </p>
+                  <div className="mt-4 rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 font-mono text-xs text-blue-300">
+                    {buildChapterHash(activeChapter)}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 flex flex-col gap-2 border-t border-slate-800 pt-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+              <div>Red Lemon Engineering</div>
+              <div>Interactive Lessons in Software Engineering and Computer Science</div>
+            </div>
+          </footer>
+        </main>
+      </div>
     </div>
   );
 }
@@ -139,7 +390,7 @@ function PreludeChapter() {
           Welcome to the Other Side of the Abstraction.
         </h1>
         <p className="text-xl text-slate-400 font-light max-w-2xl mx-auto leading-relaxed">
-          A Staff Engineer's Guide to mastering the mechanics, physics, and hidden logistics of the modern web platform.
+          A deep guide to mastering the mechanics, physics, and hidden logistics of the modern web platform.
         </p>
       </div>
 
@@ -155,7 +406,7 @@ function PreludeChapter() {
         <div className="bg-slate-900 border-l-4 border-blue-500 p-6 rounded-r-lg my-8 shadow-xl">
           <h3 className="text-white font-bold text-xl mt-0 mb-3">The Paradigm Shift</h3>
           <p className="mb-0 text-slate-300 text-base">
-            As a Staff Engineer, you no longer just build rooms; you engineer the entire skyscraper. To do that, you cannot just look at the blueprints. You must understand the chemical properties of the concrete, the aerodynamics of the wind, and the stress limits of the steel. 
+            Once you want to go deeper, building pages is not enough. You start engineering the whole skyscraper. To do that, you cannot just look at the blueprints. You must understand the chemical properties of the concrete, the aerodynamics of the wind, and the stress limits of the steel. 
           </p>
         </div>
 
@@ -183,27 +434,27 @@ function NetworkChapter() {
 
   const steps = [
     { 
-      label: "DNS Lookup", color: "bg-teal-500", width: "w-1/6", 
+      label: "DNS Lookup", color: "bg-teal-500", width: "16.6667%", 
       desc: "Finding the IP address. The phonebook of the web.",
       insight: <span>The browser's Background Networking thread does this asynchronously. Use <code>&lt;link rel="dns-prefetch"&gt;</code> to save 20-120ms on 3rd-party domains. For critical domains needed immediately, use <code>&lt;link rel="preconnect"&gt;</code> to pre-warm the entire TCP/TLS tunnel.</span>
     },
     { 
-      label: "TCP Handshake", color: "bg-orange-500", width: "w-1/6", 
+      label: "TCP Handshake", color: "bg-orange-500", width: "16.6667%", 
       desc: "SYN, SYN-ACK, ACK. Establishing the connection.",
       insight: <span>Requires a full Round Trip Time (RTT) bounded by the speed of light. This is exactly why CDNs are mandatory for scale—putting the server geographically closer to the user drastically shortens the TCP road.</span>
     },
     { 
-      label: "TLS Negotiation", color: "bg-purple-500", width: "w-1/4", 
+      label: "TLS Negotiation", color: "bg-purple-500", width: "25%", 
       desc: "Exchanging keys. Creating a secure tunnel.",
       insight: <span>Historically added 2 extra RTTs. TLS 1.3 optimizes this down to 1 RTT, and can even achieve 0-RTT for recently visited servers by remembering prior session keys.</span>
     },
     { 
-      label: "TTFB (Waiting)", color: "bg-green-500", width: "w-1/4", 
+      label: "TTFB (Waiting)", color: "bg-green-500", width: "25%", 
       desc: "Time To First Byte. The server is thinking...",
       insight: <span>A high TTFB (&gt;500ms) means frontend optimizations are useless—the browser is starving. This indicates backend bottlenecks: slow DB queries, missing Redis caching, or overloaded servers.</span>
     },
     { 
-      label: "Content Download", color: "bg-blue-500", width: "w-1/6", 
+      label: "Content Download", color: "bg-blue-500", width: "16.6667%", 
       desc: "Streaming the actual HTML payload.",
       insight: <span>Payload size and compression (Gzip/Brotli) matter heavily here. A 2MB uncompressed JS bundle blocks the pipeline far longer than a 200KB compressed one, especially on 3G networks.</span>
     }
@@ -215,7 +466,7 @@ function NetworkChapter() {
       
       <div className="prose prose-invert max-w-none mb-8 text-slate-300">
         <p>
-          Welcome, Staff Engineer. You build at scale. But to master scale, you must master the microscopic. 
+          Welcome to the deep end. To master scale, you first need to master the microscopic. 
           Before a single pixel is painted, a brutal logistical war is waged across fiber optic cables.
         </p>
         <p>
@@ -244,7 +495,7 @@ function NetworkChapter() {
             <div 
               key={i} 
               className={`h-full ${s.color} transition-all duration-500 flex items-center justify-center text-xs font-bold text-white overflow-hidden whitespace-nowrap`}
-              style={{ width: step > i ? s.width.replace('w-', '') : '0%', opacity: step > i ? 1 : 0 }}
+              style={{ width: step > i ? s.width : '0%', opacity: step > i ? 1 : 0 }}
             >
               {step > i && s.label}
             </div>
@@ -258,7 +509,7 @@ function NetworkChapter() {
           {step > 0 && steps[step - 1].insight && (
             <div className="bg-blue-900/20 border border-blue-800/50 rounded p-3 text-xs text-blue-300 transition-opacity duration-300">
               <strong className="text-blue-400 flex items-center gap-1 mb-1">
-                <Zap size={14} /> Staff Deep Dive: {steps[step - 1].label}
+                <Zap size={14} /> Deep Dive: {steps[step - 1].label}
               </strong>
               {steps[step - 1].insight}
             </div>
@@ -280,7 +531,7 @@ function NetworkChapter() {
           
           <div className="mt-6 bg-slate-800/50 p-3 rounded border border-slate-700">
             <h4 className="text-blue-400 font-bold mb-1 flex items-center gap-2">
-              <Terminal size={14}/> Staff Engineer Insights:
+              <Terminal size={14}/> Engineering Insights:
             </h4>
             <ul className="list-disc pl-5 space-y-1 text-slate-300">
               <li><strong>HTTP/2 & HTTP/3:</strong> See how `styles.css` and `app.js` download concurrently? HTTP/2 multiplexing allows multiple streams over a single TCP connection. HTTP/3 (QUIC) drops TCP entirely to fix Head-of-Line blocking over UDP.</li>
@@ -318,31 +569,29 @@ function WaterfallRow({ name, type, step, maxStep, offset = 0, delays }) {
 // CHAPTER: WEB API PERFORMANCE
 // ==========================================
 function WebApiChapter() {
-  const [strategy, setStrategy] = useState('naive');
   const [running, setRunning] = useState(false);
   const [logs, setLogs] = useState([]);
+  const { clearAll, wait } = useTimeoutManager();
 
   const runSimulation = async (type) => {
     if (running) return;
-    setStrategy(type);
+    clearAll();
     setRunning(true);
     setLogs([]);
 
-    const delay = (ms) => new Promise(res => setTimeout(res, ms));
-
     if (type === 'naive') {
       setLogs(l => [...l, { msg: "GET /api/users (Fetching 5 Users)", color: "text-blue-400" }]);
-      await delay(400);
+      await wait(400);
       for (let i = 1; i <= 5; i++) {
         setLogs(l => [...l, { msg: `  ↳ GET /api/posts?userId=${i} (N+1 Query!)`, color: "text-red-400" }]);
-        await delay(300);
+        await wait(300);
       }
       setLogs(l => [...l, { msg: "Done. Total DB Trips: 6", color: "text-white" }]);
     } else {
       setLogs(l => [...l, { msg: "GET /api/users (Fetching 5 Users)", color: "text-blue-400" }]);
-      await delay(400);
+      await wait(400);
       setLogs(l => [...l, { msg: `  ↳ GET /api/posts?userIds=1,2,3,4,5 (DataLoader Batching)`, color: "text-green-400" }]);
-      await delay(400);
+      await wait(400);
       setLogs(l => [...l, { msg: "Done. Total DB Trips: 2", color: "text-white" }]);
     }
     setRunning(false);
@@ -358,7 +607,7 @@ function WebApiChapter() {
           If your API is slow, your React performance is entirely irrelevant. The browser is just staring at a blank screen waiting for TTFB.
         </p>
         <p>
-          As a Staff Engineer, you must look at APIs through the lens of <strong>algorithmic efficiency and network round-trips</strong>.
+          To build fast software, you need to look at APIs through the lens of <strong>algorithmic efficiency and network round-trips</strong>.
         </p>
       </div>
 
@@ -440,7 +689,7 @@ function WebApiChapter() {
             </p>
           </div>
 
-          <h4 className="text-white font-bold text-sm mb-2">Staff Solutions:</h4>
+          <h4 className="text-white font-bold text-sm mb-2">Better Patterns:</h4>
           <ul className="text-xs text-slate-300 space-y-1 list-disc pl-4 mb-4">
             <li><strong>Cursor Pagination:</strong> Prefer keyset (`?after=123`) over offset pagination.</li>
             <li><strong>JSON Streaming:</strong> Pipe DB streams directly to HTTP.</li>
@@ -477,13 +726,15 @@ function EdgeChapter() {
   const [requestMode, setRequestMode] = useState('origin');
   const [isRequesting, setIsRequesting] = useState(false);
   const [metrics, setMetrics] = useState({ ttfb: '-', status: 'Idle' });
+  const { clearAll, schedule } = useTimeoutManager();
 
   const simulateRequest = () => {
     if (isRequesting) return;
+    clearAll();
     setIsRequesting(true);
     setMetrics({ ttfb: '...', status: 'Routing request...' });
 
-    setTimeout(() => {
+    schedule(() => {
       setMetrics({
         ttfb: requestMode === 'origin' ? '850ms' : '45ms',
         status: requestMode === 'origin' ? 'Served from Virginia (us-east-1)' : 'Served from Tokyo Edge Worker'
@@ -501,7 +752,7 @@ function EdgeChapter() {
           If your web server is in Virginia (`us-east-1`) and your user is in Tokyo, the speed of light dictates a minimum Round Trip Time (RTT) of ~140ms. If your server needs to do a DB lookup and render React SSR, you are forcing the user to wait across an ocean. 
         </p>
         <p>
-          At FAANG scale, we push computation <strong>to the edge</strong>. Using Edge Workers (Cloudflare Workers, Lambda@Edge, Deno Deploy), we execute V8 Isolates in the CDN server physically located in the user's city. We intercept the request, check Auth tokens, inject personalized state into the HTML, and return it instantly—all without ever talking to Virginia.
+          Modern teams push computation <strong>to the edge</strong>. Using Edge Workers (Cloudflare Workers, Lambda@Edge, Deno Deploy), we execute V8 Isolates in the CDN server physically located in the user's city. We intercept the request, check Auth tokens, inject personalized state into the HTML, and return it instantly, often without ever talking to Virginia.
         </p>
       </div>
 
@@ -716,30 +967,31 @@ function RenderChapter() {
 function V8Chapter() {
   const [logs, setLogs] = useState([]);
   const [isExecuting, setIsExecuting] = useState(false);
+  const { clearAll, wait } = useTimeoutManager();
 
   const runSimulatedEventLoop = async () => {
     if (isExecuting) return;
+    clearAll();
     setIsExecuting(true);
     setLogs([]);
     const addLog = (msg, type) => setLogs(l => [...l, { msg, type }]);
-    const delay = (ms) => new Promise(res => setTimeout(res, ms));
 
     addLog("1. Script starts executing", "sync");
-    await delay(600);
+    await wait(600);
     addLog("2. console.log('Start')", "sync");
-    await delay(600);
+    await wait(600);
     addLog("3. setTimeout added to Web API (Macrotask)", "macro");
-    await delay(600);
+    await wait(600);
     addLog("4. Promise.then added to Microtask Queue", "micro");
-    await delay(600);
+    await wait(600);
     addLog("5. console.log('End')", "sync");
-    await delay(600);
+    await wait(600);
     addLog("6. Call Stack empty. Checking Microtask...", "system");
-    await delay(800);
+    await wait(800);
     addLog("7. Executing Promise: console.log('Promise')", "micro-exec");
-    await delay(800);
+    await wait(800);
     addLog("8. Microtasks empty. Rendering UI. Checking Macrotasks...", "system");
-    await delay(800);
+    await wait(800);
     addLog("9. Executing Timeout: console.log('Timeout')", "macro-exec");
     setIsExecuting(false);
   };
@@ -777,7 +1029,7 @@ function V8Chapter() {
       </div>
 
       <div className="grid grid-cols-2 gap-6 mb-8">
-        <div className="bg-slate-900 rounded-xl border border-slate-700 p-4">
+        <div className="min-w-0 bg-slate-900 rounded-xl border border-slate-700 p-4">
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-sm font-semibold text-white">Execution</h3>
             <button 
@@ -787,10 +1039,14 @@ function V8Chapter() {
               Run Code
             </button>
           </div>
-          <pre className="text-sm font-mono text-slate-300">
+          <pre className="overflow-x-auto whitespace-pre-wrap break-words text-sm font-mono text-slate-300">
 <span className="text-purple-400">console</span>.log(<span className="text-green-400">'Start'</span>);{'\n'}
-<span className="text-blue-400">setTimeout</span>(() {'=>'} <span className="text-purple-400">console</span>.log(<span className="text-green-400">'Timeout'</span>), <span className="text-orange-400">0</span>);{'\n'}
-<span className="text-blue-400">Promise</span>.resolve().then(() {'=>'} <span className="text-purple-400">console</span>.log(<span className="text-green-400">'Promise'</span>));{'\n'}
+<span className="text-blue-400">setTimeout</span>(() {'=>'} {'{'}{'\n'}
+  <span className="text-purple-400">console</span>.log(<span className="text-green-400">'Timeout'</span>);{'\n'}
+{'}'}, <span className="text-orange-400">0</span>);{'\n'}
+<span className="text-blue-400">Promise</span>.resolve().then(() {'=>'} {'{'}{'\n'}
+  <span className="text-purple-400">console</span>.log(<span className="text-green-400">'Promise'</span>);{'\n'}
+{'}'});{'\n'}
 <span className="text-purple-400">console</span>.log(<span className="text-green-400">'End'</span>);
           </pre>
         </div>
@@ -810,12 +1066,14 @@ function V8Chapter() {
 // ==========================================
 function WasmChapter() {
   const [pipelineState, setPipelineState] = useState('idle');
+  const { clearAll, schedule } = useTimeoutManager();
 
   const triggerPipeline = async (type) => {
     if (pipelineState !== 'idle') return;
+    clearAll();
     setPipelineState(type);
     
-    setTimeout(() => {
+    schedule(() => {
       setPipelineState('idle');
     }, type === 'js' ? 4000 : 1500);
   };
@@ -917,7 +1175,7 @@ function WasmChapter() {
 
       <div className="bg-purple-900/20 border-l-4 border-purple-500 p-5 rounded-r mt-8">
         <h4 className="text-purple-300 font-bold text-sm mb-2 flex items-center gap-2">
-          <Terminal size={16} /> The Staff Reality Check
+          <Terminal size={16} /> The Practical Reality Check
         </h4>
         <p className="text-sm text-slate-300 mb-2">
           Do not rewrite your React app in WebAssembly (like Blazor or Rust/Yew) just for speed. The DOM is still the DOM, and crossing the bridge between Wasm and the DOM is actually <strong>slower</strong> than letting JS handle it.
@@ -936,30 +1194,14 @@ function WasmChapter() {
 }
 
 function PipelineStep({ active, delay, duration, label, color }) {
-  const [running, setRunning] = useState(false);
-  const [done, setDone] = useState(false);
-
-  useEffect(() => {
-    if (active) {
-      const startTimer = setTimeout(() => setRunning(true), delay);
-      const endTimer = setTimeout(() => {
-        setRunning(false);
-        setDone(true);
-      }, delay + duration);
-      return () => { clearTimeout(startTimer); clearTimeout(endTimer); };
-    } else {
-      setRunning(false);
-      setDone(false);
-    }
-  }, [active, delay, duration]);
-
   return (
     <div className="h-8 relative bg-slate-800 rounded overflow-hidden">
       <div 
         className={`absolute top-0 left-0 h-full ${color} transition-all ease-linear`}
         style={{ 
-          width: done ? '100%' : running ? '100%' : '0%',
-          transitionDuration: running ? `${duration}ms` : '0ms'
+          width: active ? '100%' : '0%',
+          transitionDuration: active ? `${duration}ms` : '0ms',
+          transitionDelay: active ? `${delay}ms` : '0ms'
         }}
       ></div>
       <div className="absolute top-0 left-0 w-full h-full flex items-center px-3 text-xs font-bold text-white z-10 drop-shadow-md">
@@ -982,7 +1224,7 @@ function BrowserAPIsChapter() {
       border: "border-rose-800/50",
       theOldWay: "Running heavy JSON parsing or crypto on the Main Thread.",
       theProblem: "The browser only has one Main Thread. If you are doing heavy math, you cannot paint the screen. Your app stutters.",
-      theStaffWay: "Spawn a Web Worker to do the math in the background. Transfer an OffscreenCanvas to the Worker to render 3D graphics off the main thread."
+      theBetterPattern: "Spawn a Web Worker to do the math in the background. Transfer an OffscreenCanvas to the Worker to render 3D graphics off the main thread."
     },
     {
       name: "Cache API & Service Workers",
@@ -992,7 +1234,7 @@ function BrowserAPIsChapter() {
       border: "border-cyan-800/50",
       theOldWay: "localStorage.setItem('data', JSON.stringify(hugeArray))",
       theProblem: "localStorage is strictly synchronous and blocks the Main Thread. It has a tiny 5MB limit.",
-      theStaffWay: "Use Service Workers to intercept requests and the Cache Storage API to store massive raw Response objects asynchronously."
+      theBetterPattern: "Use Service Workers to intercept requests and the Cache Storage API to store massive raw Response objects asynchronously."
     },
     {
       name: "Broadcast Channel API",
@@ -1002,7 +1244,7 @@ function BrowserAPIsChapter() {
       border: "border-indigo-800/50",
       theOldWay: "Polling the server, or hacky window.addEventListener('storage') tricks.",
       theProblem: "If a user has 5 tabs open, and logs out of Tab A, you need Tab B to log out too. Polling wastes server money.",
-      theStaffWay: "A native Pub/Sub message bus. Tab A broadcasts a 'LOGOUT' message. All other tabs instantly receive it. Zero server round-trips."
+      theBetterPattern: "A native Pub/Sub message bus. Tab A broadcasts a 'LOGOUT' message. All other tabs instantly receive it. Zero server round-trips."
     },
     {
       name: "Intersection Observer",
@@ -1012,7 +1254,7 @@ function BrowserAPIsChapter() {
       border: "border-emerald-800/50",
       theOldWay: "window.addEventListener('scroll', checkPosition)",
       theProblem: "Reading element.getBoundingClientRect() inside a scroll event forces Layout Thrashing hundreds of times a second.",
-      theStaffWay: "Offloads visibility checking entirely to the browser's internal compositor thread (C++). Zero layout thrashing."
+      theBetterPattern: "Offloads visibility checking entirely to the browser's internal compositor thread (C++). Zero layout thrashing."
     }
   ];
 
@@ -1023,7 +1265,7 @@ function BrowserAPIsChapter() {
       <div className="prose prose-invert max-w-none mb-8 text-slate-300">
         <p>
           Frameworks are heavy. They fight for execution time on the Main Thread. 
-          As a Staff Engineer, one of your primary directives is to <strong>starve the Main Thread</strong> by handing work directly to the native C++/Rust browser engines.
+          One of the best habits you can build is to <strong>starve the Main Thread</strong> by handing work directly to the native C++/Rust browser engines where possible.
         </p>
       </div>
 
@@ -1046,9 +1288,9 @@ function BrowserAPIsChapter() {
               </div>
               <div className="relative">
                 <div className="text-xs uppercase tracking-wider font-bold text-slate-500 mb-3 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-green-500"></span> The Staff Way
+                  <span className="w-2 h-2 rounded-full bg-green-500"></span> The Better Pattern
                 </div>
-                <p className="text-sm text-slate-300 leading-relaxed font-medium">{api.theStaffWay}</p>
+                <p className="text-sm text-slate-300 leading-relaxed font-medium">{api.theBetterPattern}</p>
               </div>
             </div>
           </div>
@@ -1066,11 +1308,13 @@ function MfeChapter() {
   const [deploying, setDeploying] = useState(null);
   const [versions, setVersions] = useState({ video: 1, chat: 1, recs: 1 });
   const [stitchStep, setStitchStep] = useState(0);
+  const { clearAll, schedule } = useTimeoutManager();
 
   const triggerDeploy = (team) => {
     if (deploying) return;
+    clearAll();
     setDeploying(arch === 'monolith' ? 'all' : team);
-    setTimeout(() => {
+    schedule(() => {
       setVersions(v => ({ 
         ...v, 
         video: arch === 'monolith' || team === 'video' ? v.video + 1 : v.video,
@@ -1095,7 +1339,7 @@ function MfeChapter() {
       
       <div className="prose prose-invert max-w-none mb-8 text-slate-300">
         <p>
-          At FAANG scale, the bottleneck is no longer CPU cycles or network latency. The bottleneck is <strong>human communication</strong>. 
+          On large teams, the bottleneck is no longer CPU cycles or network latency. The bottleneck is <strong>human communication</strong>. 
           If 500 engineers are committing code to a single React application (The Monolith), your CI/CD pipeline becomes a multi-hour traffic jam. 
         </p>
         <p>
@@ -1317,6 +1561,7 @@ function ResiliencyChapter() {
   const [apiState, setApiState] = useState('healthy'); // healthy, dead
   const [breakerState, setBreakerState] = useState('closed'); // closed, open, half-open
   const [uiLogs, setUiLogs] = useState([]);
+  const { clearAll, schedule } = useTimeoutManager();
   
   const failApi = () => {
     setApiState('dead');
@@ -1327,6 +1572,8 @@ function ResiliencyChapter() {
   };
 
   const fetchRecommendations = () => {
+    clearAll();
+
     // Determine what happens based on Breaker State
     if (breakerState === 'open') {
       // Circuit is open, don't even try the network. Instantly return fallback.
@@ -1341,7 +1588,7 @@ function ResiliencyChapter() {
     }
 
     // Simulate network delay
-    setTimeout(() => {
+    schedule(() => {
       if (apiState === 'dead') {
         if (breakerState === 'half-open') {
           logEvent('Probe FAILED. API still dead. Circuit tripped back to OPEN.', 'text-red-500 font-bold');
@@ -1381,7 +1628,7 @@ function ResiliencyChapter() {
           At Amazon scale, it's not a question of <em>if</em> a microservice goes down, but <em>when</em>. If the "Product Reviews" API crashes in `us-east-1`, the rest of the product page—the image, the title, the "Buy Now" button—must continue to function perfectly. 
         </p>
         <p>
-          Staff Engineers prevent cascading failures by implementing <strong>Frontend Circuit Breakers</strong>. Just like in a house, if a surge occurs in one room, the breaker trips to protect the rest of the house from catching fire. 
+          Thoughtful frontend systems prevent cascading failures by implementing <strong>Frontend Circuit Breakers</strong>. Just like in a house, if a surge occurs in one room, the breaker trips to protect the rest of the house from catching fire. 
         </p>
       </div>
 
@@ -1491,7 +1738,7 @@ function RealtimeChapter() {
           HTTP was designed for documents: the client asks, the server answers. But what happens when you build a collaborative editor, a live sports dashboard, or a multi-player game? The server needs to push data to the client <em>unprompted</em>.
         </p>
         <p>
-          Junior engineers default to <code>setInterval</code> polling. Mid-level engineers default to WebSockets for everything. <strong>Staff Engineers choose the exact protocol for the specific data shape.</strong>
+          It is easy to default to <code>setInterval</code> polling or jump straight to WebSockets for everything. The better move is to choose the exact protocol for the specific data shape.
         </p>
       </div>
 
@@ -1576,15 +1823,17 @@ function RealtimeChapter() {
 function SecurityChapter() {
   const [cspEnabled, setCspEnabled] = useState(true);
   const [logs, setLogs] = useState([]);
+  const { clearAll, schedule } = useTimeoutManager();
 
   const simulateAttack = () => {
+    clearAll();
     setLogs([]);
     setLogs(l => [...l, { msg: "Loading 3rd-party analytics script...", color: "text-slate-400" }]);
     
-    setTimeout(() => {
+    schedule(() => {
       setLogs(l => [...l, { msg: "ALERT: Script compromised! Attempting to execute malicious payload...", color: "text-red-400 font-bold" }]);
       
-      setTimeout(() => {
+      schedule(() => {
         if (cspEnabled) {
           setLogs(l => [...l, { msg: "BLOCKED: Content Security Policy (CSP) prevented execution of inline script.", color: "text-green-400 font-bold" }]);
           setLogs(l => [...l, { msg: "Network Request to 'evil-hacker.com' blocked by connect-src directive.", color: "text-green-400" }]);
@@ -1668,7 +1917,7 @@ function SecurityChapter() {
             How do you trust a CDN? You cryptographically hash the file yourself. You provide the hash in the HTML. The browser downloads the file, hashes it, and if it doesn't match the signature, it refuses to run it.
           </p>
           <div className="bg-slate-950 p-2 rounded text-[10px] font-mono text-purple-200 border border-purple-800/50 break-all">
-            &lt;script src="https://cdn.com/lib.js" xintegrity="sha384-oqVuAfXR..." crossorigin="anonymous"&gt;&lt;/script&gt;
+            &lt;script src="https://cdn.com/lib.js" integrity="sha384-oqVuAfXR..." crossorigin="anonymous"&gt;&lt;/script&gt;
           </div>
         </div>
       </div>
@@ -1789,7 +2038,7 @@ function ChecklistChapter() {
 
   return (
     <div className="max-w-4xl mx-auto pb-20">
-      <h2 className="text-3xl font-bold text-white mb-4">The Audit: Staff FAANG Review</h2>
+      <h2 className="text-3xl font-bold text-white mb-4">The Audit: Deep Systems Review</h2>
       <div className="bg-slate-900 border border-slate-700 p-6 rounded-xl mb-8 shadow-xl sticky top-0 z-10 backdrop-blur-md bg-opacity-90">
         <div className="flex justify-between items-end mb-2">
           <h3 className="text-sm font-bold text-slate-300 uppercase tracking-wider">Audit Progress</h3>
@@ -1960,7 +2209,7 @@ function GlossaryChapter() {
   return (
     <div className="max-w-4xl mx-auto pb-20">
       <h2 className="text-3xl font-bold text-white mb-2">The Lexicon</h2>
-      <p className="text-slate-400 mb-8">Glossary of Staff-level architectural concepts and mental models.</p>
+      <p className="text-slate-400 mb-8">Glossary of architectural concepts and mental models for deep web learning.</p>
       <div className="grid grid-cols-1 gap-8 mt-8">
         {terms.map((term, idx) => (
           <div key={idx} className="bg-slate-900 border border-slate-700 rounded-xl p-6 shadow-xl">
