@@ -59,7 +59,7 @@ export const articles = [
     outcomes: [
       'Explain happened-before in plain language',
       'Use the two Lamport clock rules',
-      'See why logical clocks repair broken timestamps',
+      'See why logical clocks avoid broken timestamp order',
     ],
     sections: lamportSections,
   },

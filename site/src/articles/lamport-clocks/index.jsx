@@ -945,11 +945,11 @@ export default function LamportClocksArticle() {
 
               <div>
                 <h3 className="wm-subtle mb-1 text-[10px] font-bold uppercase tracking-wider">
-                  Global total order
+                  One agreed ordering
                 </h3>
                 <p className="wm-muted mb-2 text-xs">
-                  Sort all events by logical clock (ties broken by process ID). This is the single timeline every process
-                  can agree on.
+                  Sort by logical clock, then break ties by process ID. This gives a useful shared order, but it is a
+                  convention, not proof that every earlier item caused every later one.
                 </p>
                 <div className="max-h-36 space-y-1 overflow-y-auto rounded-lg border border-slate-800 bg-slate-950/60 p-2">
                   {totalOrderedEvents.map((ev, i) => {
@@ -974,6 +974,33 @@ export default function LamportClocksArticle() {
             </>
           )}
           </DemoPanel>
+        </section>
+
+        <section id="uses" className="scroll-mt-20 space-y-4">
+          <div className="flex items-center gap-2">
+            <GitBranch className="h-4 w-4 text-indigo-400" />
+            <h2 className="wm-heading text-lg font-semibold">Where this shows up</h2>
+          </div>
+          <p className="wm-muted text-sm leading-relaxed">
+            Lamport clocks are a small idea with a long shadow. They show up whenever a system needs a reasonable story
+            about event order without trusting one machine&apos;s physical clock.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[
+              'Ordering distributed logs from several machines',
+              'Reasoning about replicated databases and state machines',
+              'Debugging message queues and event-driven services',
+              'Understanding why vector clocks were invented',
+            ].map((item) => (
+              <div key={item} className="rounded-lg border border-slate-800 bg-slate-950/45 p-4 text-sm text-slate-300">
+                {item}
+              </div>
+            ))}
+          </div>
+          <LearningCallout tone="warning" title="The boundary">
+            Lamport clocks solve causal ordering. They do not tell real time, and they do not tell whether two events
+            were truly concurrent. For that sharper question, you eventually meet vector clocks.
+          </LearningCallout>
         </section>
 
         <p className="wm-subtle border-t border-slate-800 pt-6 text-center text-xs">
