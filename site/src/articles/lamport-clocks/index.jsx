@@ -15,6 +15,7 @@ import {
   Ticket,
 } from 'lucide-react';
 import { ArticleLayout } from '../../components/ArticleLayout';
+import { ArticleHero, DemoPanel, LearningCallout, LessonButton, SegmentControl } from '../../components/LearningPrimitives';
 import { isValidSection, parseRoute, scrollToSection } from '../../lib/routing';
 
 const articleId = 'lamport-clocks';
@@ -107,7 +108,7 @@ const TUTORIAL_STEPS = [
   {
     eventId: 'e3_2',
     title: 'P3 commits the result',
-    story: 'P3 finishes with local work: 6 → 7. Every event now has a unique-ish timestamp we can sort on.',
+    story: 'P3 finishes with local work: 6 → 7. Every event now has a logical number. If one event caused another, its number will be lower.',
     rule: 'Local event',
     formula: 'L = L + 1  →  6 + 1 = 7',
     clocksAfter: { P1: 2, P2: 5, P3: 7 },
@@ -117,6 +118,7 @@ const TUTORIAL_STEPS = [
 const ANALOGIES = [
   {
     icon: Ticket,
+    visual: 'deli',
     title: 'The deli counter',
     mapping: 'Each process is a customer service window with its own "take a number" machine.',
     insight:
@@ -124,6 +126,7 @@ const ANALOGIES = [
   },
   {
     icon: MessageSquare,
+    visual: 'letter',
     title: 'A letter in the mail',
     mapping: 'When P1 sends a message, it stamps the envelope with its current ticket number before dropping it in the mail.',
     insight:
@@ -131,6 +134,7 @@ const ANALOGIES = [
   },
   {
     icon: GitBranch,
+    visual: 'diary',
     title: 'Three parallel diaries',
     mapping: 'Each computer keeps its own diary, numbering entries 1, 2, 3… When it hears news from another diary, it catches up before writing its next entry.',
     insight:
@@ -142,17 +146,147 @@ function Formula({ children }) {
   return <span className="font-mono text-indigo-300">{children}</span>;
 }
 
-function AnalogyCard({ icon: Icon, title, mapping, insight }) {
+function StoryboardFrame({ label, children }) {
   return (
-    <div className="wm-surface rounded-xl border p-4">
-      <div className="mb-2 flex items-center gap-2">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-400">
-          <Icon className="h-4 w-4" />
+    <div className="rl-story-frame">
+      <svg viewBox="0 0 240 150" role="img" aria-label={label} className="rl-story-svg">
+        {children}
+      </svg>
+      <span>{label}</span>
+    </div>
+  );
+}
+
+function Person({ x, y, color = 'var(--wm-accent)' }) {
+  return (
+    <g className="rl-story-person" transform={`translate(${x} ${y})`}>
+      <path d="M -24 22 C -20 -11 20 -11 24 22 Z" fill={color} opacity="0.62" />
+      <circle cx="0" cy="-20" r="17" fill={color} opacity="0.98" />
+      <circle cx="-6" cy="-23" r="2.2" fill="var(--wm-panel-strong)" />
+      <circle cx="6" cy="-23" r="2.2" fill="var(--wm-panel-strong)" />
+      <path d="M -6 -15 Q 0 -10 7 -15" fill="none" stroke="var(--wm-panel-strong)" strokeWidth="2.2" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function StoryArrow({ x1 = 104, y1 = 56, x2 = 134, y2 = 56 }) {
+  return (
+    <g stroke="var(--wm-accent)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <path d={`M ${x1} ${y1} L ${x2} ${y2}`} />
+      <path d={`M ${x2 - 8} ${y2 - 7} L ${x2} ${y2} L ${x2 - 8} ${y2 + 7}`} />
+    </g>
+  );
+}
+
+function DeliStoryboard() {
+  return (
+    <div className="rl-storyboard" aria-label="Deli counter storyboard">
+      <StoryboardFrame label="Take 1">
+        <rect x="20" y="98" width="200" height="24" rx="9" fill="var(--wm-panel-muted)" />
+        <rect x="124" y="30" width="72" height="52" rx="10" fill="var(--wm-accent-soft)" stroke="var(--wm-accent)" strokeWidth="4" />
+        <text x="160" y="66" textAnchor="middle" className="rl-story-number">1</text>
+        <Person x="64" y="94" color="#60a5fa" />
+      </StoryboardFrame>
+      <StoryboardFrame label="Take 2">
+        <rect x="20" y="98" width="200" height="24" rx="9" fill="var(--wm-panel-muted)" />
+        <rect x="124" y="30" width="72" height="52" rx="10" fill="var(--wm-accent-soft)" stroke="var(--wm-accent)" strokeWidth="4" />
+        <text x="160" y="66" textAnchor="middle" className="rl-story-number">2</text>
+        <Person x="66" y="94" color="#a855f7" />
+      </StoryboardFrame>
+      <StoryboardFrame label="Numbers keep order">
+        <rect x="45" y="50" width="46" height="58" rx="7" fill="var(--wm-panel)" stroke="var(--wm-panel-border-strong)" strokeWidth="3" />
+        <rect x="98" y="42" width="46" height="66" rx="7" fill="var(--wm-panel)" stroke="var(--wm-accent)" strokeWidth="3" />
+        <rect x="151" y="34" width="46" height="74" rx="7" fill="var(--wm-panel)" stroke="var(--wm-success)" strokeWidth="3" />
+        <text x="68" y="88" textAnchor="middle" className="rl-story-ticket">1</text>
+        <text x="121" y="86" textAnchor="middle" className="rl-story-ticket">2</text>
+        <text x="174" y="84" textAnchor="middle" className="rl-story-ticket">3</text>
+      </StoryboardFrame>
+    </div>
+  );
+}
+
+function LetterStoryboard() {
+  return (
+    <div className="rl-storyboard" aria-label="Letter in the mail storyboard">
+      <StoryboardFrame label="Stamp L=2">
+        <Person x="64" y="96" color="#60a5fa" />
+        <rect x="126" y="42" width="78" height="52" rx="8" fill="var(--wm-panel)" stroke="var(--wm-accent)" strokeWidth="4" />
+        <path d="M 131 48 L 165 76 L 199 48" fill="none" stroke="var(--wm-accent)" strokeWidth="4" />
+        <text x="165" y="87" textAnchor="middle" className="rl-story-small">L=2</text>
+      </StoryboardFrame>
+      <StoryboardFrame label="Message carries L=2">
+        <Person x="54" y="96" color="#60a5fa" />
+        <Person x="190" y="96" color="#a855f7" />
+        <rect x="98" y="48" width="48" height="32" rx="6" fill="var(--wm-panel)" stroke="var(--wm-accent)" strokeWidth="4" />
+        <StoryArrow x1={98} y1={64} x2={174} y2={64} />
+      </StoryboardFrame>
+      <StoryboardFrame label="Write max + 1">
+        <Person x="58" y="96" color="#60a5fa" />
+        <Person x="184" y="96" color="#a855f7" />
+        <rect x="92" y="38" width="72" height="46" rx="8" fill="var(--wm-panel)" stroke="var(--wm-accent)" strokeWidth="4" />
+        <text x="128" y="67" textAnchor="middle" className="rl-story-small">max + 1</text>
+        <text x="184" y="132" textAnchor="middle" className="rl-story-number">3</text>
+      </StoryboardFrame>
+    </div>
+  );
+}
+
+function DiaryStoryboard() {
+  return (
+    <div className="rl-storyboard" aria-label="Parallel diaries storyboard">
+      <StoryboardFrame label="Separate logs">
+        <rect x="42" y="34" width="44" height="76" rx="7" fill="var(--wm-panel)" stroke="#60a5fa" strokeWidth="3" />
+        <rect x="98" y="34" width="44" height="76" rx="7" fill="var(--wm-panel)" stroke="#a855f7" strokeWidth="3" />
+        <rect x="154" y="34" width="44" height="76" rx="7" fill="var(--wm-panel)" stroke="#ec4899" strokeWidth="3" />
+        <path d="M 52 52 H 76 M 52 66 H 74 M 52 80 H 70" stroke="#60a5fa" strokeWidth="3" strokeLinecap="round" />
+        <path d="M 108 52 H 132 M 108 66 H 126" stroke="#a855f7" strokeWidth="3" strokeLinecap="round" />
+        <path d="M 164 52 H 188" stroke="#ec4899" strokeWidth="3" strokeLinecap="round" />
+      </StoryboardFrame>
+      <StoryboardFrame label="Read another log">
+        <rect x="44" y="38" width="52" height="72" rx="7" fill="var(--wm-panel)" stroke="#60a5fa" strokeWidth="3" />
+        <rect x="148" y="38" width="52" height="72" rx="7" fill="var(--wm-panel)" stroke="#a855f7" strokeWidth="3" />
+        <StoryArrow x1={100} y1={74} x2={142} y2={74} />
+        <text x="70" y="82" textAnchor="middle" className="rl-story-number">5</text>
+        <text x="174" y="82" textAnchor="middle" className="rl-story-number">?</text>
+      </StoryboardFrame>
+      <StoryboardFrame label="Write after it">
+        <rect x="56" y="28" width="116" height="88" rx="10" fill="var(--wm-panel)" stroke="var(--wm-panel-border-strong)" strokeWidth="3" />
+        <path d="M 78 54 H 146 M 78 72 H 138 M 78 90 H 150" stroke="var(--wm-muted)" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="176" cy="100" r="24" fill="var(--wm-success)" opacity="0.16" />
+        <text x="176" y="108" textAnchor="middle" className="rl-story-number">6</text>
+      </StoryboardFrame>
+    </div>
+  );
+}
+
+function AnalogyStoryboard({ type }) {
+  if (type === 'letter') {
+    return <LetterStoryboard />;
+  }
+
+  if (type === 'diary') {
+    return <DiaryStoryboard />;
+  }
+
+  return <DeliStoryboard />;
+}
+
+function AnalogyCard({ icon, visual, title, mapping, insight }) {
+  const Icon = icon;
+
+  return (
+    <div className="rl-analogy-panel wm-surface rounded-xl border p-4">
+      <AnalogyStoryboard type={visual} />
+      <div className="rl-analogy-copy">
+        <div className="mb-3 flex items-center gap-2">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-400">
+            <Icon className="h-4 w-4" />
+          </div>
+          <h3 className="wm-heading text-base font-semibold">{title}</h3>
         </div>
-        <h3 className="wm-heading text-sm font-semibold">{title}</h3>
+        <p className="wm-muted mb-3 text-sm leading-relaxed">{mapping}</p>
+        <p className="text-sm leading-relaxed text-indigo-200/80">{insight}</p>
       </div>
-      <p className="wm-muted mb-2 text-xs leading-relaxed">{mapping}</p>
-      <p className="text-xs leading-relaxed text-indigo-200/80">{insight}</p>
     </div>
   );
 }
@@ -446,20 +580,20 @@ export default function LamportClocksArticle() {
     <ArticleLayout articleId={articleId}>
       <div className="space-y-10">
         <section id="intro" className="rl-section-block !mt-0 !border-t-0 !pt-0 space-y-4">
-          <div className="flex items-center gap-2 text-xs font-medium text-indigo-400">
-            <BookOpen className="h-3.5 w-3.5" />
-            Lamport, 1978 — explained simply
-          </div>
-          <h1 className="wm-heading text-2xl font-bold sm:text-3xl">Ordering Events Without a Shared Clock</h1>
-          <p className="wm-muted text-sm leading-relaxed">
-            In 1978, Leslie Lamport asked a deceptively simple question: <em>if you have a bunch of computers talking to
-            each other, and none of them share a reliable clock, how do you know what happened first?</em>
-          </p>
+          <ArticleHero
+            eyebrow="Lamport, 1978 - explained simply"
+            icon={BookOpen}
+            title="Ordering Events Without a Shared Clock"
+            dek="If computers talk to each other and none of them share a reliable clock, how do you know what happened first?"
+          />
           <p className="wm-muted text-sm leading-relaxed">
             His paper, &quot;Time, Clocks, and the Ordering of Events in a Distributed System,&quot; showed that you
             don&apos;t actually need real time. You just need a consistent way to number events so that cause always
             comes before effect. That numbering scheme is what we now call a <strong className="wm-heading">Lamport clock</strong>.
           </p>
+          <LearningCallout tone="insight" title="The whole idea">
+            A Lamport clock is not a clock. It is a counter that makes cause come before effect.
+          </LearningCallout>
         </section>
 
         <section id="problem" className="scroll-mt-20 wm-surface space-y-4 rounded-xl border p-5">
@@ -499,6 +633,40 @@ export default function LamportClocksArticle() {
           </div>
         </section>
 
+        <section id="wall-clocks" className="scroll-mt-20 wm-surface rounded-xl border p-5">
+          <h2 className="wm-heading mb-2 text-lg font-semibold">Why wall clocks fail</h2>
+          <p className="wm-muted mb-4 text-sm leading-relaxed">
+            This is exactly the scenario Lamport was worried about. Physical clocks drift, so timestamp-based ordering
+            can contradict cause and effect.
+          </p>
+          <button
+            type="button"
+            onClick={runAnomalyDemo}
+            className="rl-button rl-button-primary rl-button-sm"
+          >
+            <Clock className="h-3.5 w-3.5" />
+            Show a broken wall-clock ordering
+          </button>
+          {anomalyDemo && (
+            <div className="mt-4 space-y-2">
+              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+                <span className="flex items-start gap-2">
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                    <strong>Wall clock:</strong> P1 sent at {anomalyDemo.sent.toFixed(1)}, P2 received at{' '}
+                    {anomalyDemo.received.toFixed(1)} — the receive timestamp is <em>earlier</em> than the send. Time
+                    went backwards.
+                  </span>
+                </span>
+              </div>
+              <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+                <strong>Lamport clock:</strong> the send gets L=2, the receive gets L=3. The receive is always numbered
+                after the send, regardless of what any wall clock says.
+              </div>
+            </div>
+          )}
+        </section>
+
         <section id="analogies" className="scroll-mt-20 space-y-4">
           <div className="flex items-center gap-2">
             <Lightbulb className="h-4 w-4 text-amber-400" />
@@ -507,7 +675,7 @@ export default function LamportClocksArticle() {
           <p className="wm-muted text-sm leading-relaxed">
             Lamport clocks are abstract, but the idea is familiar. Pick whichever picture sticks:
           </p>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4">
             {ANALOGIES.map((a) => (
               <AnalogyCard key={a.title} {...a} />
             ))}
@@ -558,47 +726,12 @@ export default function LamportClocksArticle() {
               <div>
                 <p className="mb-1 font-medium text-amber-300">Not guaranteed</p>
                 <p className="wm-muted">
-                  Two unrelated events (no message path between them) might get numbers where the lower one didn&apos;t
-                  actually happen first in real life. Lamport clocks give a <em>consistent</em> order, not necessarily
-                  the <em>true</em> one.
+                  The reverse is not true. If A&apos;s number is lower than B&apos;s, that does not prove A caused B.
+                  Lamport clocks preserve causality; they do not discover every causal relationship.
                 </p>
               </div>
             </div>
           </div>
-        </section>
-
-        <section id="wall-clocks" className="scroll-mt-20 wm-surface rounded-xl border p-5">
-          <h2 className="wm-heading mb-2 text-lg font-semibold">Why wall clocks fail</h2>
-          <p className="wm-muted mb-4 text-sm leading-relaxed">
-            This is exactly the scenario Lamport was worried about. Physical clocks drift, so timestamp-based ordering
-            can contradict cause and effect.
-          </p>
-          <button
-            type="button"
-            onClick={runAnomalyDemo}
-            className="flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
-          >
-            <Clock className="h-3.5 w-3.5" />
-            Show a broken wall-clock ordering
-          </button>
-          {anomalyDemo && (
-            <div className="mt-4 space-y-2">
-              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
-                <span className="flex items-start gap-2">
-                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>
-                    <strong>Wall clock:</strong> P1 sent at {anomalyDemo.sent.toFixed(1)}, P2 received at{' '}
-                    {anomalyDemo.received.toFixed(1)} — the receive timestamp is <em>earlier</em> than the send. Time
-                    went backwards.
-                  </span>
-                </span>
-              </div>
-              <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
-                <strong>Lamport clock:</strong> the send gets L=2, the receive gets L=3. The receive is always numbered
-                after the send, regardless of what any wall clock says.
-              </div>
-            </div>
-          )}
         </section>
 
         <section id="interactive" className="scroll-mt-20 space-y-4">
@@ -610,7 +743,22 @@ export default function LamportClocksArticle() {
             </p>
           </div>
 
-          <div className="wm-surface space-y-4 rounded-xl border p-4">
+          <DemoPanel
+            eyebrow="Guided model"
+            title="Interactive diagram"
+            icon={GitBranch}
+            actions={
+              <SegmentControl
+                ariaLabel="Diagram mode"
+                value={mode}
+                onChange={setMode}
+                options={[
+                  { value: 'tutorial', label: 'Guided tour' },
+                  { value: 'playground', label: 'Playground' },
+                ]}
+              />
+            }
+          >
           <div className="rounded-lg border border-slate-800 bg-slate-950/40 p-3">
             <h3 className="wm-subtle mb-2 text-[10px] font-bold uppercase tracking-wider">Reading the diagram</h3>
             <ul className="wm-muted grid gap-2 text-xs leading-relaxed sm:grid-cols-3">
@@ -635,60 +783,39 @@ export default function LamportClocksArticle() {
             </ul>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="wm-heading text-sm font-semibold">Interactive diagram</h3>
-              <p className="wm-muted text-xs">Start with the guided tour, then experiment in the playground.</p>
-            </div>
-            <div className="flex rounded-lg border border-slate-700 p-0.5">
-              <button
-                type="button"
-                onClick={() => setMode('tutorial')}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
-                  mode === 'tutorial' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Guided tour
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode('playground')}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
-                  mode === 'playground' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Playground
-              </button>
-            </div>
-          </div>
+          <LearningCallout tone="insight" title="How to use this diagram">
+            Start with the guided tour, then switch to the playground once the two clock rules feel mechanical.
+          </LearningCallout>
 
           {mode === 'tutorial' ? (
             <>
               <div className="flex items-center justify-between gap-3 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-4 py-3">
-                <button
+                <LessonButton
                   type="button"
                   onClick={() => setTutorialStep((s) => Math.max(0, s - 1))}
                   disabled={tutorialStep === 0}
-                  className="flex items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+                  variant="secondary"
+                  size="sm"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                   Back
-                </button>
+                </LessonButton>
                 <div className="text-center">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-400">
                     Step {tutorialStep + 1} of {TUTORIAL_STEPS.length}
                   </div>
                   <div className="wm-heading text-sm font-semibold">{currentTutorial.title}</div>
                 </div>
-                <button
+                <LessonButton
                   type="button"
                   onClick={() => setTutorialStep((s) => Math.min(TUTORIAL_STEPS.length - 1, s + 1))}
                   disabled={tutorialStep === TUTORIAL_STEPS.length - 1}
-                  className="flex items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+                  variant="secondary"
+                  size="sm"
                 >
                   Next
                   <ChevronRight className="h-3.5 w-3.5" />
-                </button>
+                </LessonButton>
               </div>
 
               <SpaceTimeDiagram
@@ -723,18 +850,19 @@ export default function LamportClocksArticle() {
               </div>
 
               {tutorialStep === TUTORIAL_STEPS.length - 1 && (
-                <button
+                <LessonButton
                   type="button"
                   onClick={() => {
                     setMode('playground');
                     resetPlayground();
                   }}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500"
+                  variant="primary"
+                  className="w-full"
                 >
                   <Play className="h-4 w-4" />
                   Try it yourself in the playground
                   <ArrowRight className="h-4 w-4" />
-                </button>
+                </LessonButton>
               )}
             </>
           ) : (
@@ -845,7 +973,7 @@ export default function LamportClocksArticle() {
               </div>
             </>
           )}
-          </div>
+          </DemoPanel>
         </section>
 
         <p className="wm-subtle border-t border-slate-800 pt-6 text-center text-xs">

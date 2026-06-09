@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BookOpen, List, X } from 'lucide-react';
 import { articles, getArticleById } from '../articles/registry';
 import { navigateHome, navigateToArticle, navigateToSection } from '../lib/routing';
@@ -55,8 +55,8 @@ function SidebarNav({ article, activeSection, resolvedTheme, setTheme, onNavigat
       >
         <RedLemonMark className="h-9 w-9 shrink-0 transition-transform duration-300 group-hover:scale-105" />
         <div className="min-w-0">
-          <div className="wm-heading text-sm font-semibold tracking-tight">Red Lemon</div>
-          <div className="wm-subtle text-[11px] tracking-wide">Engineering Library</div>
+          <div className="wm-heading text-sm font-semibold tracking-tight">Red Lemon Notes</div>
+          <div className="wm-subtle text-[11px] tracking-wide">By Joydeep Banerjee</div>
         </div>
       </button>
 
@@ -148,20 +148,42 @@ export function ArticleLayout({ articleId, children }) {
   const article = getArticleById(articleId);
   const { resolvedTheme, setTheme } = useThemePreference();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const openNavButtonRef = useRef(null);
+  const closeNavButtonRef = useRef(null);
   const sectionIds = article?.sections.map((section) => section.id) ?? [];
   const activeSection = useActiveSection(sectionIds);
+
+  const closeMobileNav = () => {
+    setMobileNavOpen(false);
+    window.requestAnimationFrame(() => openNavButtonRef.current?.focus());
+  };
 
   useEffect(() => {
     if (!article) {
       return;
     }
 
-    document.title = `${article.title} | Red Lemon Engineering`;
+        document.title = `${article.title} | Red Lemon Notes`;
   }, [article]);
 
   useEffect(() => {
-    setMobileNavOpen(false);
-  }, [articleId]);
+    if (!mobileNavOpen) {
+      return undefined;
+    }
+
+    closeNavButtonRef.current?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMobileNavOpen(false);
+        window.requestAnimationFrame(() => openNavButtonRef.current?.focus());
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileNavOpen]);
 
   if (!article) {
     return null;
@@ -169,6 +191,10 @@ export function ArticleLayout({ articleId, children }) {
 
   return (
     <div className="webmastery-theme rl-article-shell min-h-screen wm-text font-sans antialiased">
+      <a className="rl-skip-link" href="#article-main">
+        Skip to article
+      </a>
+
       <aside className="rl-sidebar hidden lg:flex" aria-label="Article navigation sidebar">
         <SidebarNav
           article={article}
@@ -179,19 +205,23 @@ export function ArticleLayout({ articleId, children }) {
       </aside>
 
       {mobileNavOpen ? (
-        <div className="rl-mobile-nav-overlay lg:hidden" role="presentation" onClick={() => setMobileNavOpen(false)} />
+        <div className="rl-mobile-nav-overlay lg:hidden" role="presentation" onClick={closeMobileNav} />
       ) : null}
 
       <aside
         className={`rl-sidebar rl-sidebar-mobile lg:hidden ${mobileNavOpen ? 'is-open' : ''}`}
         aria-label="Article navigation sidebar"
         aria-hidden={!mobileNavOpen}
+        aria-modal={mobileNavOpen ? 'true' : undefined}
+        role={mobileNavOpen ? 'dialog' : undefined}
+        inert={mobileNavOpen ? undefined : ''}
       >
         <div className="mb-4 flex items-center justify-between">
           <span className="wm-subtle text-xs font-medium uppercase tracking-[0.2em]">Navigate</span>
           <button
             type="button"
-            onClick={() => setMobileNavOpen(false)}
+            ref={closeNavButtonRef}
+            onClick={closeMobileNav}
             className="rl-icon-button"
             aria-label="Close navigation"
           >
@@ -203,7 +233,7 @@ export function ArticleLayout({ articleId, children }) {
           activeSection={activeSection}
           resolvedTheme={resolvedTheme}
           setTheme={setTheme}
-          onNavigate={() => setMobileNavOpen(false)}
+          onNavigate={closeMobileNav}
         />
       </aside>
 
@@ -216,16 +246,20 @@ export function ArticleLayout({ articleId, children }) {
             </div>
             <button
               type="button"
+              ref={openNavButtonRef}
               onClick={() => setMobileNavOpen(true)}
               className="rl-icon-button lg:hidden"
               aria-label="Open table of contents"
+              aria-expanded={mobileNavOpen}
             >
               <List className="h-4 w-4" />
             </button>
           </div>
         </header>
 
-        <main className="rl-article-content mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">{children}</main>
+        <main id="article-main" className="rl-article-content mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+          {children}
+        </main>
       </div>
     </div>
   );

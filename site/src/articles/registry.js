@@ -19,10 +19,11 @@ export const webMasterySections = [
 export const lamportSections = [
   { id: 'intro', title: 'Ordering Without a Clock', shortTitle: 'Introduction' },
   { id: 'problem', title: 'The Problem', shortTitle: 'Problem' },
+  { id: 'wall-clocks', title: 'Why Wall Clocks Fail', shortTitle: 'Wall Clocks' },
   { id: 'analogies', title: 'Everyday Analogies', shortTitle: 'Analogies' },
   { id: 'algorithm', title: 'The Algorithm', shortTitle: 'Algorithm' },
-  { id: 'wall-clocks', title: 'Why Wall Clocks Fail', shortTitle: 'Wall Clocks' },
   { id: 'interactive', title: 'Interactive Demo', shortTitle: 'Demo' },
+  { id: 'uses', title: 'Where This Shows Up', shortTitle: 'Uses' },
 ];
 
 export const articles = [
@@ -31,9 +32,17 @@ export const articles = [
     title: 'Web Mastery',
     subtitle: 'Browser & web platform internals',
     description:
-      'A long-form journey through network delivery, browser engines, rendering, APIs, security, and architecture — with interactive diagrams throughout.',
+      'A tour through network delivery, browser engines, rendering, APIs, security, and architecture, with diagrams for the parts worth seeing.',
     path: '#/webmastery',
     tag: 'Systems',
+    difficulty: 'Advanced',
+    readingTime: '70 min',
+    promise: 'Follow the path from a URL to a server, through JavaScript, and finally to a painted pixel.',
+    outcomes: [
+      'Trace the request and rendering pipeline',
+      'Spot API, runtime, and memory bottlenecks',
+      'Return with a practical review checklist',
+    ],
     sections: webMasterySections,
   },
   {
@@ -41,9 +50,17 @@ export const articles = [
     title: 'Lamport Clocks',
     subtitle: 'Distributed event ordering',
     description:
-      'Leslie Lamport’s 1978 paper explained simply — with analogies, the two rules, and a hands-on space-time diagram you can play with.',
+      'A gentle reading of Leslie Lamport’s 1978 idea, with analogies, two rules, and a small space-time diagram.',
     path: '#/lamport-clocks',
     tag: 'Distributed Systems',
+    difficulty: 'Intermediate',
+    readingTime: '18 min',
+    promise: 'Build an intuition for ordering events when wall-clock time cannot be trusted.',
+    outcomes: [
+      'Explain happened-before in plain language',
+      'Use the two Lamport clock rules',
+      'See why logical clocks repair broken timestamps',
+    ],
     sections: lamportSections,
   },
 ];

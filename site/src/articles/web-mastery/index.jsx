@@ -48,6 +48,7 @@ import {
   AlertOctagon,
 } from 'lucide-react';
 import { ArticleLayout } from '../../components/ArticleLayout';
+import { ArticleHero, DemoPanel, LearningCallout, LessonButton } from '../../components/LearningPrimitives';
 import { webMasterySections } from '../registry';
 import { isValidSection, parseRoute, scrollToSection } from '../../lib/routing';
 
@@ -184,7 +185,7 @@ export default function WebMasteryArticle() {
       ))}
 
       <p className="wm-subtle border-t border-slate-800 pt-6 text-center text-xs">
-        Interactive browser and systems diagrams throughout. Red Lemon Engineering.
+        Interactive browser and systems diagrams throughout. Red Lemon Notes.
       </p>
     </ArticleLayout>
   );
@@ -196,18 +197,15 @@ export default function WebMasteryArticle() {
 function PreludeChapter() {
   return (
     <div className="pb-12">
-      <div className="text-center mb-16">
-        <Coffee className="w-16 h-16 text-blue-500 mx-auto mb-6 opacity-80" />
-        <h1 className="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-300 mb-6">
-          Welcome to the Other Side of the Abstraction.
-        </h1>
-        <p className="text-xl text-slate-400 font-light max-w-2xl mx-auto leading-relaxed">
-          A deep guide to mastering the mechanics, physics, and hidden logistics of the modern web platform.
-        </p>
-      </div>
+      <ArticleHero
+        eyebrow="Web platform field guide"
+        icon={Coffee}
+        title="Web Mastery"
+        dek="A deep guide to the mechanics, physics, and hidden logistics of the modern web platform."
+      />
 
       <div className="prose prose-invert prose-lg max-w-none text-slate-300 space-y-8">
-        <p className="first-letter:text-7xl first-letter:font-bold first-letter:text-white first-letter:mr-3 first-letter:float-left">
+        <p>
           For years, your job was to build rooms. You learned the tools, mastered frameworks like React or Angular, conquered state management, and delivered features at lightning speed. You were a carpenter of the web, and you were exceptional at it.
         </p>
         
@@ -215,12 +213,11 @@ function PreludeChapter() {
           But eventually, every abstraction leaks. The application slows down. The memory swells. The interactions stutter, and the users complain. The framework—the very tool that made you fast—can no longer save you, because the framework is just JavaScript, and JavaScript is bound by the laws of the environment it runs in.
         </p>
 
-        <div className="bg-slate-900 border-l-4 border-blue-500 p-6 rounded-r-lg my-8 shadow-xl">
-          <h3 className="text-white font-bold text-xl mt-0 mb-3">The Paradigm Shift</h3>
-          <p className="mb-0 text-slate-300 text-base">
+        <LearningCallout tone="insight" title="The paradigm shift">
+          <p className="mb-0">
             Once you want to go deeper, building pages is not enough. You start engineering the whole skyscraper. To do that, you cannot just look at the blueprints. You must understand the chemical properties of the concrete, the aerodynamics of the wind, and the stress limits of the steel. 
           </p>
-        </div>
+        </LearningCallout>
 
         <p>
           Your medium is no longer just a "web page." Your medium is the <strong>Browser</strong>—a phenomenally complex, multi-process operating system disguised as a window. Your medium is the <strong>Network</strong>—a chaotic, unpredictable ocean of fiber optic cables bouncing light across the globe. 
@@ -230,9 +227,10 @@ function PreludeChapter() {
           This guide is your new map. We are going to strip away the frameworks and look at the raw metal. We will watch how a single click traverses the globe, triggers the V8 JavaScript engine, rips through the critical rendering path, and paints a pixel onto a glass screen in under 16 milliseconds.
         </p>
 
-        <p className="text-xl text-center font-semibold text-blue-400 mt-12 pb-8 border-b border-slate-800">
-          Grab a coffee. Let's master the web.
-        </p>
+        <LearningCallout tone="success" title="How to read this guide">
+          Move one section at a time. Each chapter starts with a mental model, then gives you a small interactive system
+          to inspect before moving to the next layer.
+        </LearningCallout>
       </div>
     </div>
   );
@@ -289,18 +287,21 @@ function NetworkChapter() {
         </p>
       </div>
 
-      <div className="bg-slate-900 border border-slate-700 rounded-xl p-6 mb-8 shadow-2xl">
-        <div className="flex justify-between items-center mb-6 border-b border-slate-800 pb-4">
-          <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-            <GlobeIcon /> The Anatomy of a Request
-          </h3>
-          <button 
+      <DemoPanel
+        className="mb-8"
+        eyebrow="Interactive system"
+        title="The Anatomy of a Request"
+        icon={Globe}
+        actions={
+          <LessonButton
             onClick={() => setStep((s) => (s < steps.length ? s + 1 : 0))}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm rounded transition"
+            variant="primary"
+            size="sm"
           >
             {step === steps.length ? "Reset Request" : "Advance Pipeline"}
-          </button>
-        </div>
+          </LessonButton>
+        }
+      >
 
         <div className="relative h-12 bg-slate-800 rounded-lg overflow-hidden flex mb-4">
           {steps.map((s, i) => (
@@ -327,7 +328,7 @@ function NetworkChapter() {
             </div>
           )}
         </div>
-      </div>
+      </DemoPanel>
 
       <DevToolsWindow tab="Network">
         <div className="p-4 font-mono text-xs">
@@ -699,7 +700,7 @@ function RenderChapter() {
       <div className="bg-slate-900 border border-slate-700 rounded-xl p-6 mb-8">
         <h3 className="text-lg font-semibold text-white mb-6">Trigger a UI Change</h3>
         
-        <div className="flex gap-4 mb-8">
+        <div className="flex flex-col gap-4 mb-8 md:flex-row">
           <button 
             onClick={() => setActiveStage('layout')}
             className="flex-1 bg-slate-800 hover:bg-slate-700 border border-orange-500/30 p-4 rounded-lg text-left transition"

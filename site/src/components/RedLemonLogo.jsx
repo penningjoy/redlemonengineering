@@ -58,7 +58,7 @@ export function RedLemonWordmark({ subtitle }) {
       <div className="flex items-center gap-3">
         <RedLemonMark className="h-8 w-8 shrink-0" />
         <div className="min-w-0">
-          <div className="wm-heading truncate text-lg font-semibold tracking-tight">Red Lemon Engineering</div>
+          <div className="wm-heading truncate text-lg font-semibold tracking-tight">Red Lemon Notes</div>
           {subtitle ? <div className="wm-subtle truncate text-xs">{subtitle}</div> : null}
         </div>
       </div>
