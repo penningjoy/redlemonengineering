@@ -462,4 +462,291 @@ body {
       left: 18%;
     }
   }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fadeIn {
+    animation: fadeIn 0.4s ease-out;
+  }
+
+  @keyframes pigeonFlight {
+    0% {
+      left: 0%;
+    }
+    100% {
+      left: calc(100% - 2rem);
+    }
+  }
+
+  .animate-pigeonFlight {
+    animation: pigeonFlight 2s ease-in-out infinite;
+  }
+}
+
+/* ── Red Lemon site shell ── */
+
+.rl-home {
+  position: relative;
+  isolation: isolate;
+}
+
+.rl-home-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in srgb, var(--wm-accent) 12%, transparent), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 50%, color-mix(in srgb, #ff5a5f 6%, transparent), transparent),
+    radial-gradient(ellipse 50% 35% at 0% 80%, color-mix(in srgb, var(--wm-accent) 5%, transparent), transparent);
+}
+
+.rl-home-hero {
+  padding-top: 2rem;
+}
+
+.rl-home-eyebrow {
+  letter-spacing: 0.28em;
+}
+
+.rl-article-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--wm-panel-border);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--wm-panel) 88%, transparent);
+  padding: 1.5rem;
+  transition:
+    border-color 200ms ease,
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.rl-article-card:hover {
+  border-color: color-mix(in srgb, var(--wm-accent) 35%, var(--wm-panel-border));
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--wm-bg) 40%, transparent);
+}
+
+.rl-article-card-tag {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wm-accent);
+}
+
+.rl-article-card-cta {
+  color: var(--wm-accent);
+}
+
+.rl-article-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.rl-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: 17rem;
+  height: 100vh;
+  border-right: 1px solid var(--wm-panel-border);
+  background: color-mix(in srgb, var(--wm-panel-strong) 92%, transparent);
+  padding: 1.5rem 1.25rem;
+  backdrop-filter: blur(12px);
+}
+
+.rl-sidebar-mobile {
+  transform: translateX(-100%);
+  transition: transform 240ms ease;
+  box-shadow: 8px 0 32px color-mix(in srgb, var(--wm-bg) 50%, transparent);
+}
+
+.rl-sidebar-mobile.is-open {
+  transform: translateX(0);
+}
+
+.rl-mobile-nav-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: color-mix(in srgb, var(--wm-bg) 55%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+.rl-article-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 0;
+}
+
+@media (min-width: 1024px) {
+  .rl-article-main {
+    margin-left: 17rem;
+  }
+}
+
+.rl-article-header {
+  background: var(--wm-bg-elevated);
+  border-color: var(--wm-panel-border);
+}
+
+.rl-article-content {
+  scroll-margin-top: 4rem;
+}
+
+.rl-nav-label {
+  margin-bottom: 0.625rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--wm-subtle);
+}
+
+.rl-nav-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  padding: 0.5rem 0.625rem;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.rl-nav-item:hover {
+  background: color-mix(in srgb, var(--wm-panel-muted) 50%, transparent);
+}
+
+.rl-nav-item[data-active='true'] {
+  background: var(--wm-accent-soft);
+  border-color: color-mix(in srgb, var(--wm-accent) 30%, transparent);
+}
+
+.rl-nav-item-title {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--wm-heading);
+}
+
+.rl-nav-item-meta {
+  font-size: 0.65rem;
+  color: var(--wm-subtle);
+}
+
+.rl-toc-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  border-radius: 0.375rem;
+  border-left: 2px solid transparent;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.75rem;
+  color: var(--wm-muted);
+  transition:
+    color 150ms ease,
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.rl-toc-item:hover {
+  color: var(--wm-heading);
+  background: color-mix(in srgb, var(--wm-panel-muted) 40%, transparent);
+}
+
+.rl-toc-item[data-active='true'] {
+  color: var(--wm-heading);
+  border-left-color: var(--wm-accent);
+  background: color-mix(in srgb, var(--wm-accent-soft) 80%, transparent);
+}
+
+.rl-toc-index {
+  flex-shrink: 0;
+  width: 1.25rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.625rem;
+  color: var(--wm-subtle);
+}
+
+.rl-toc-title {
+  line-height: 1.35;
+}
+
+.rl-continue-link {
+  margin-top: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--wm-muted);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.rl-continue-link:hover {
+  color: var(--wm-heading);
+  background: color-mix(in srgb, var(--wm-panel-muted) 45%, transparent);
+}
+
+.rl-home-link {
+  border-radius: 0.75rem;
+  padding: 0.25rem;
+  transition: background-color 150ms ease;
+}
+
+.rl-home-link:hover {
+  background: color-mix(in srgb, var(--wm-panel-muted) 35%, transparent);
+}
+
+.rl-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--wm-panel-border);
+  border-radius: 0.5rem;
+  background: var(--wm-panel);
+  padding: 0.5rem;
+  color: var(--wm-muted);
+  transition:
+    color 150ms ease,
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.rl-icon-button:hover {
+  color: var(--wm-heading);
+  border-color: var(--wm-panel-border-strong);
+}
+
+.rl-section-intro {
+  margin-bottom: 2.5rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--wm-panel-border);
+}
+
+.rl-section-block {
+  scroll-margin-top: 5rem;
+}
+
+.rl-section-block + .rl-section-block {
+  margin-top: 4rem;
+  padding-top: 4rem;
+  border-top: 1px solid var(--wm-panel-border);
 }

@@ -46,105 +46,55 @@ import {
   Cloud,
   ShieldCheck,
   AlertOctagon,
-  Menu,
-  X,
-  Sun,
-  Moon
 } from 'lucide-react';
-import { RedLemonMark, RedLemonWordmark } from '../../components/RedLemonLogo';
-import { themes, useThemePreference } from '../../theme';
+import { ArticleLayout } from '../../components/ArticleLayout';
+import { webMasterySections } from '../registry';
+import { isValidSection, parseRoute, scrollToSection } from '../../lib/routing';
 
-const chapters = [
-  { id: 'prelude', title: 'The Prelude: Beyond Abstractions', icon: Coffee },
-  { id: 'network', title: 'The Logistics: Network & Delivery', icon: Network },
-  { id: 'webapi', title: 'The Supply Chain: Web API Perf', icon: Server },
-  { id: 'edge', title: 'The Frontier: Edge Computing', icon: Globe },
-  { id: 'render', title: 'The Assembly Line: Rendering', icon: Layout },
-  { id: 'v8', title: 'The Brain: V8 & The Event Loop', icon: Cpu },
-  { id: 'wasm', title: 'The Heavy Machinery: Wasm', icon: Binary },
-  { id: 'apis', title: 'The Toolkit: Native Browser APIs', icon: Wrench },
-  { id: 'mfe', title: 'The Grid: Micro-Frontends', icon: Blocks },
-  { id: 'resiliency', title: 'The Shield: Resiliency', icon: ShieldAlert },
-  { id: 'realtime', title: 'The Pulse: Real-time Protocols', icon: Activity },
-  { id: 'security', title: 'The Vault: Extreme Security', icon: Lock },
-  { id: 'memory', title: 'The Janitor: Garbage Collection', icon: Trash2 },
-  { id: 'checklist', title: 'The Audit: Deep Review', icon: CheckCircle },
-  { id: 'glossary', title: 'The Lexicon: Glossary & Sketches', icon: BookOpen },
-];
+const chapterIcons = {
+  prelude: Coffee,
+  network: Network,
+  webapi: Server,
+  edge: Globe,
+  render: Layout,
+  v8: Cpu,
+  wasm: Binary,
+  apis: Wrench,
+  mfe: Blocks,
+  resiliency: ShieldAlert,
+  realtime: Activity,
+  security: Lock,
+  memory: Trash2,
+  checklist: CheckCircle,
+  glossary: BookOpen,
+};
 
-const chapterIds = new Set(chapters.map((chapter) => chapter.id));
-const defaultChapterId = 'prelude';
-const courseSlug = 'webmastery';
+const chapters = webMasterySections.map((section) => ({
+  ...section,
+  title: section.title,
+  icon: chapterIcons[section.id] ?? BookOpen,
+}));
 
-function normalizeChapterId(hashValue) {
-  const normalizedHash = hashValue.replace(/^#\/?/, '').trim().replace(/\/+$/, '');
-  const [section, chapterId] = normalizedHash.split('/');
+const articleId = 'webmastery';
 
-  if (section !== courseSlug) {
-    return defaultChapterId;
-  }
-
-  return chapterIds.has(chapterId) ? chapterId : defaultChapterId;
-}
-
-function buildChapterHash(chapterId) {
-  return `#/${courseSlug}/${chapterId}`;
-}
-
-function getChapterById(chapterId) {
-  return chapters.find((chapter) => chapter.id === chapterId) ?? chapters[0];
-}
-
-function useChapterRoute() {
-  const [activeChapter, setActiveChapter] = useState(() => {
-    if (typeof window === 'undefined') {
-      return defaultChapterId;
-    }
-
-    return normalizeChapterId(window.location.hash);
-  });
-
+function useSectionScroll() {
   useEffect(() => {
     if (typeof window === 'undefined') {
       return undefined;
     }
 
-    const applyHashRoute = () => {
-      setActiveChapter(normalizeChapterId(window.location.hash));
+    const syncSectionScroll = () => {
+      const { sectionId } = parseRoute(window.location.hash);
+      if (sectionId && isValidSection(articleId, sectionId)) {
+        scrollToSection(sectionId, 'auto');
+      }
     };
 
-    if (!window.location.hash || normalizeChapterId(window.location.hash) === defaultChapterId) {
-      const normalizedHash = window.location.hash.replace(/^#\/?/, '').trim().replace(/\/+$/, '');
-      const isExactDefault = normalizedHash === `${courseSlug}/${defaultChapterId}`;
+    syncSectionScroll();
+    window.addEventListener('hashchange', syncSectionScroll);
 
-      if (!isExactDefault) {
-        window.location.hash = buildChapterHash(defaultChapterId);
-      }
-    }
-
-    applyHashRoute();
-    window.addEventListener('hashchange', applyHashRoute);
-
-    return () => window.removeEventListener('hashchange', applyHashRoute);
+    return () => window.removeEventListener('hashchange', syncSectionScroll);
   }, []);
-
-  const navigateToChapter = (chapterId) => {
-    if (typeof window === 'undefined') {
-      setActiveChapter(chapterId);
-      return;
-    }
-
-    const nextHash = buildChapterHash(chapterId);
-
-    if (window.location.hash === nextHash) {
-      setActiveChapter(chapterId);
-      return;
-    }
-
-    window.location.hash = nextHash;
-  };
-
-  return { activeChapter, navigateToChapter };
 }
 
 function useTimeoutManager() {
@@ -212,207 +162,31 @@ function renderChapter(chapterId) {
 }
 
 export default function WebMasteryArticle() {
-  const { activeChapter, navigateToChapter } = useChapterRoute();
-  const { resolvedTheme, setTheme } = useThemePreference();
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
-  const [isCourseExpanded, setIsCourseExpanded] = useState(true);
-  const activeChapterMeta = getChapterById(activeChapter);
-  const quickLinks = [
-    { id: 'prelude', label: 'Start at the Prelude' },
-    { id: 'glossary', label: 'Browse the Glossary' },
-    { id: 'checklist', label: 'Open the Deep Review' },
-  ];
-
-  useEffect(() => {
-    document.title = `${activeChapterMeta.title} | Web Mastery | Red Lemon Engineering`;
-  }, [activeChapterMeta]);
-
-  const handleChapterSelect = (chapterId) => {
-    setIsMobileNavOpen(false);
-    navigateToChapter(chapterId);
-  };
+  useSectionScroll();
 
   return (
-    <div className="webmastery-theme min-h-screen wm-text font-sans lg:h-screen lg:overflow-hidden">
-      <header className="wm-shell-chrome sticky top-0 z-30 border-b backdrop-blur lg:hidden">
-        <div className="flex items-center justify-between px-4 py-4">
-          <div>
-            <RedLemonWordmark subtitle="Interactive Lessons in Software Engineering and Computer Science" />
-          </div>
-          <div className="flex items-center gap-2">
-            <ThemeToggle activeTheme={resolvedTheme} onChange={setTheme} compact />
-            <button
-              type="button"
-              onClick={() => setIsMobileNavOpen((open) => !open)}
-              className="wm-surface rounded-lg border p-2 wm-text"
-              aria-expanded={isMobileNavOpen}
-              aria-controls="chapter-nav"
-              aria-label={isMobileNavOpen ? 'Close chapter navigation' : 'Open chapter navigation'}
-            >
-              {isMobileNavOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <div className="flex min-h-screen w-full flex-col lg:h-screen lg:min-h-0 lg:flex-row">
-        <nav
-          id="chapter-nav"
-          className={`${isMobileNavOpen ? 'block' : 'hidden'} wm-surface border-b lg:block lg:h-screen lg:w-72 lg:flex-shrink-0 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:hover-scrollbar`}
-        >
-          <div className="hidden border-b p-6 lg:block">
-            <RedLemonWordmark subtitle="Interactive Lessons in Software Engineering and Computer Science" />
-          </div>
-
-          <div className="max-h-[40vh] overflow-y-auto py-2 no-scrollbar lg:max-h-none lg:py-4 lg:hover-scrollbar">
-            <div className="px-4 pb-2 pt-1 lg:px-6">
-              <button
-                type="button"
-                onClick={() => setIsCourseExpanded((expanded) => !expanded)}
-                aria-expanded={isCourseExpanded}
-                className="wm-surface-soft flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition"
-              >
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-500/10 ring-1 ring-red-400/20">
-                  <RedLemonMark className="h-6 w-6" />
-                </div>
-                <div className="min-w-0">
-                  <div className="wm-heading text-sm font-semibold">Web Mastery</div>
-                  <div className="wm-subtle text-[11px] uppercase tracking-[0.18em]">Article Collection</div>
-                </div>
-                <ChevronRight
-                  size={18}
-                  className={`wm-subtle ml-auto shrink-0 transition-transform ${isCourseExpanded ? 'rotate-90' : 'rotate-0'}`}
-                />
-              </button>
-            </div>
-
-            <div className={`${isCourseExpanded ? 'block' : 'hidden'} px-2 lg:px-3`}>
-              {chapters.map((chapter) => (
-                <button
-                  key={chapter.id}
-                  type="button"
-                  onClick={() => handleChapterSelect(chapter.id)}
-                  aria-current={activeChapter === chapter.id ? 'page' : undefined}
-                  className={`ml-3 w-[calc(100%-0.75rem)] rounded-r-xl border-l-2 px-5 py-3 text-left transition-colors ${
-                    activeChapter === chapter.id
-                      ? 'border-blue-500 bg-blue-900/20 text-blue-300'
-                      : 'border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
-                  }`}
-                >
-                  <span className="flex items-center gap-3">
-                    <chapter.icon size={18} />
-                    <span className="text-sm font-medium">{chapter.title}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="wm-surface border-t p-4 text-xs wm-subtle">
-            <div>Interactive browser and systems diagrams built into each chapter.</div>
-          </div>
-        </nav>
-
-        <main className="min-w-0 flex-1 lg:flex lg:h-screen lg:min-h-0 lg:flex-col lg:overflow-hidden">
-          <div className="wm-shell-chrome border-b px-4 py-5 backdrop-blur sm:px-6 lg:px-8 lg:flex-shrink-0">
-            <div className="wm-subtle text-xs uppercase tracking-[0.2em]">WebMastery</div>
-            <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <div className="mb-3 flex items-center gap-3">
-                  <RedLemonMark className="h-10 w-10" />
-                  <h2 className="wm-heading text-2xl font-bold sm:text-3xl">{activeChapterMeta.title}</h2>
-                </div>
-                <p className="wm-muted mt-2 max-w-2xl text-sm">
-                  Interactive lessons in software engineering and computer science, grounded in how the web actually works beneath the framework layer.
-                </p>
-              </div>
-              <div className="flex flex-col items-start gap-3 sm:items-end">
-                <ThemeToggle activeTheme={resolvedTheme} onChange={setTheme} />
-                <div className="wm-subtle text-xs">Shareable chapter URL: `{buildChapterHash(activeChapter)}`</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overflow-x-hidden lg:hover-scrollbar">
-            <div className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-              {renderChapter(activeChapter)}
-            </div>
-
-            <footer className="wm-shell-chrome border-t px-4 py-10 sm:px-6 lg:px-8">
-              <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr_1fr]">
-                <div>
-                  <RedLemonWordmark subtitle="Interactive Lessons in Software Engineering and Computer Science" />
-                  <p className="wm-muted mt-4 max-w-xl text-sm leading-6">
-                    Web Mastery is designed as a deep learning track through network delivery, browser internals,
-                    rendering, APIs, security, and architecture. The goal is clarity, not gatekeeping.
-                  </p>
-                </div>
-
-                <div>
-                  <h3 className="wm-subtle text-xs font-semibold uppercase tracking-[0.2em]">Explore</h3>
-                  <div className="mt-4 flex flex-col gap-2">
-                    {quickLinks.map((link) => (
-                      <button
-                        key={link.id}
-                        type="button"
-                        onClick={() => handleChapterSelect(link.id)}
-                        className="wm-surface rounded-lg border px-4 py-3 text-left text-sm wm-text transition hover:opacity-95"
-                      >
-                        {link.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <h3 className="wm-subtle text-xs font-semibold uppercase tracking-[0.2em]">Current Lesson</h3>
-                  <div className="wm-surface mt-4 rounded-xl border p-4">
-                    <div className="wm-heading text-sm font-semibold">{activeChapterMeta.title}</div>
-                    <p className="wm-muted mt-2 text-sm leading-6">
-                      Share or bookmark this lesson using its hierarchical URL.
-                    </p>
-                    <div className="wm-code-surface mt-4 rounded-lg border px-3 py-2 font-mono text-xs text-blue-300">
-                      {buildChapterHash(activeChapter)}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="wm-subtle mt-8 flex flex-col gap-2 border-t pt-5 text-xs sm:flex-row sm:items-center sm:justify-between">
-                <div>Red Lemon Engineering</div>
-                <div>Interactive Lessons in Software Engineering and Computer Science</div>
-              </div>
-            </footer>
-          </div>
-        </main>
+    <ArticleLayout articleId={articleId}>
+      <div className="rl-section-intro">
+        <p className="wm-muted text-sm leading-relaxed">
+          One long read through network delivery, browser internals, rendering, APIs, security, and architecture — with
+          interactive diagrams throughout. Use the sidebar to jump between {chapters.length} sections.
+        </p>
       </div>
-    </div>
-  );
-}
 
-function ThemeToggle({ activeTheme, onChange, compact = false }) {
-  return (
-    <div className="wm-theme-toggle" role="group" aria-label="Theme switcher">
-      {themes.map((theme) => {
-        const isActive = activeTheme === theme.id;
-        const Icon = theme.id === 'dark' ? Moon : Sun;
+      {chapters.map((chapter, index) => (
+        <section
+          key={chapter.id}
+          id={chapter.id}
+          className={`rl-section-block ${index === 0 ? '!mt-0 !border-t-0 !pt-0' : ''}`}
+        >
+          {renderChapter(chapter.id)}
+        </section>
+      ))}
 
-        return (
-          <button
-            key={theme.id}
-            type="button"
-            onClick={() => onChange(theme.id)}
-            className="wm-theme-toggle-button"
-            data-active={isActive}
-            aria-pressed={isActive}
-            title={`Use ${theme.label.toLowerCase()} theme`}
-          >
-            <Icon size={14} />
-            {!compact ? <span className="wm-theme-toggle-label">{theme.label}</span> : null}
-          </button>
-        );
-      })}
-    </div>
+      <p className="wm-subtle border-t border-slate-800 pt-6 text-center text-xs">
+        Interactive browser and systems diagrams throughout. Red Lemon Engineering.
+      </p>
+    </ArticleLayout>
   );
 }
 
@@ -421,7 +195,7 @@ function ThemeToggle({ activeTheme, onChange, compact = false }) {
 // ==========================================
 function PreludeChapter() {
   return (
-    <div className="max-w-4xl mx-auto pb-20 mt-10">
+    <div className="pb-12">
       <div className="text-center mb-16">
         <Coffee className="w-16 h-16 text-blue-500 mx-auto mb-6 opacity-80" />
         <h1 className="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-300 mb-6">
