@@ -168,4 +168,4 @@ Planned or likely next steps:
 - The existing `dist/` output is build output and can be regenerated with `npm run build`.
 
 
-* Red Lemon is a non-profit, private initiative by Joydeep Banerjee working in the interestion of media and tech to spread knowledge, art, and joy.
+* Red Lemon is a non-profit, private initiative by Joydeep Banerjee working at the intersection of media and technology to spread knowledge, art, and joy.
